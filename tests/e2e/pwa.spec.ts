@@ -5,13 +5,14 @@ test.use({ serviceWorkers: 'allow', baseURL: PAGES_URL });
 
 test('serves a manifest that makes the editor installable under the project path', async ({ page, request }) => {
   await page.goto('./');
+  await expect(page).toHaveTitle('Clean Editor');
   const href = await page.locator('link[rel="manifest"]').getAttribute('href');
   const response = await request.get(new URL(href!, page.url()).href);
   expect(response.ok()).toBe(true);
   const manifest = await response.json();
   expect(manifest).toMatchObject({
-    name: 'Lost+Found Editor',
-    short_name: 'L+F Editor',
+    name: 'Clean Editor',
+    short_name: 'Clean',
     display: 'standalone',
     start_url: './',
     scope: './',

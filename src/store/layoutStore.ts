@@ -37,7 +37,7 @@ export const useLayoutStore = create<LayoutStore>()(
       clearLibraryRequest: () => set({ libraryRequest: null }),
     }),
     {
-      name: 'lost-found-layout',
+      name: 'clean-layout',
       partialize: ({ drawerOpen, drawerTab }) => ({ drawerOpen, drawerTab }),
     },
   ),

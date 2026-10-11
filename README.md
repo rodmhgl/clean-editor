@@ -1,16 +1,16 @@
-# Lost+Found Editor
+# Clean Editor
 
-A free, open-source editor and controller for the Lost + Found stereo multi-effects pedal. It runs in the browser (Chrome/Edge, via Web MIDI).
+A free, open-source editor and controller for the Clean stereo dynamics pedal. It runs in the browser (Chrome/Edge, via Web MIDI).
 
-> **Not affiliated with Chase Bliss.** "Lost + Found" is used only to describe compatibility. This project uses none of their names, logos or artwork.
+> **Not affiliated with Chase Bliss.** "Clean" is used only to describe compatibility. This project uses none of their names, logos or artwork.
 
 ## Try it
 
-The latest build from `main` is published at <https://rodmhgl.github.io/lost-found-editor/>. It works without a MIDI device: the built-in Virtual Pedal stands in for the hardware. Chrome and Edge offer to install it as an app (Settings → App → Install), which gives it its own window and lets it open offline.
+The latest build from `main` is published at <https://rodmhgl.github.io/clean-editor/>. It works without a MIDI device: the built-in Virtual Pedal stands in for the hardware. Chrome and Edge offer to install it as an app (Settings → App → Install), which gives it its own window and lets it open offline.
 
 ## Status
 
-Early development: the tracer bullet (Mix knob → Virtual Pedal) is in place. See [SPEC.md](SPEC.md), the domain glossary in [CONTEXT.md](CONTEXT.md) and the open [hardware checks](docs/hardware-checks.md).
+Early development: forked from the [Lost+Found editor](https://github.com/rodmhgl/lost-found-editor) (commit `2b04e2d`, see [ADR 0001](docs/adr/0001-fork-lost-found-editor.md)) and still behaves as that editor does until the Clean pedal map is swapped in. See [SPEC.md](SPEC.md), the domain glossary in [CONTEXT.md](CONTEXT.md) and the open [hardware checks](docs/hardware-checks.md).
 
 ## Development
 
@@ -34,7 +34,7 @@ CI (`.github/workflows/ci.yml`) publishes the browser build to GitHub Pages on e
 
 ## Reference manuals
 
-The pedal manual and MIDI manual are published by Chase Bliss on their [manuals page](https://www.chasebliss.com/manuals). They are not redistributed here. For local development, put the PDFs in the repo root as `Lost+Found_v2_Manual.pdf` and `Lost+Found_v2_MIDI_Manual.pdf` (the firmware 2.0 manuals), where `.gitignore` excludes them.
+The pedal manual and MIDI manual are published by Chase Bliss on their [manuals page](https://www.chasebliss.com/manuals). They are not redistributed here. For local development, put the PDFs in the repo root as `Clean_Manual_Pedal_Chase+Bliss.pdf` and `Clean_Midi+Manual_Pedal_Chase+Bliss.pdf`, where `.gitignore` excludes them.
 
 ## License
 

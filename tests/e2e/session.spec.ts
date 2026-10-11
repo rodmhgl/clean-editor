@@ -5,7 +5,7 @@ function savedSession(page: Page) {
   return page.evaluate(
     () =>
       new Promise<Record<string, unknown> | undefined>((resolve, reject) => {
-        const open = indexedDB.open('lost-found-session');
+        const open = indexedDB.open('clean-session');
         open.onerror = () => reject(open.error);
         open.onsuccess = () => {
           const db = open.result;

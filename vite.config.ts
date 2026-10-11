@@ -18,9 +18,9 @@ export default defineConfig({
       // main.tsx registers it, through the app store.
       injectRegister: false,
       manifest: {
-        name: 'Lost+Found Editor',
-        short_name: 'L+F Editor',
-        description: 'Unofficial, free and open-source editor for the Lost + Found pedal.',
+        name: 'Clean Editor',
+        short_name: 'Clean',
+        description: 'Unofficial, free and open-source editor for the Clean pedal.',
         start_url: './',
         scope: './',
         display: 'standalone',
