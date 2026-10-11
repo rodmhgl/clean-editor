@@ -28,24 +28,24 @@ test('undo returns the Virtual Pedal to the value before a knob drag, and redo r
   await expect(pedalMix).toHaveText(dragged);
 });
 
-test('undo steps back one Working State edit at a time and leaves Global Settings alone', async ({ page }) => {
+test('undo steps back one Working State edit at a time and leaves Performance Controls alone', async ({ page }) => {
   await page.goto('/');
   const editor = page.getByRole('region', { name: 'Editor' });
   const pedalBlend = page.getByRole('region', { name: 'Virtual Pedal' }).getByLabel('Blend');
   const blend = editor.getByRole('slider', { name: 'Blend' });
-  const dryKill = page.getByRole('region', { name: 'Global Settings' }).getByRole('button', { name: /Dry Kill/ });
+  const ramping = page.getByRole('region', { name: 'Performance' }).getByRole('button', { name: /Ramping/ });
 
   await blend.press('ArrowUp');
   await blend.press('ArrowUp');
-  await dryKill.click();
-  await expect(dryKill).toHaveAttribute('aria-pressed', 'true');
+  await ramping.click();
+  await expect(ramping).toHaveAttribute('aria-pressed', 'true');
   await expect(pedalBlend).toHaveText('66');
 
   await page.keyboard.press('ControlOrMeta+z');
   await expect(pedalBlend).toHaveText('65');
-  await expect(dryKill).toHaveAttribute('aria-pressed', 'true');
+  await expect(ramping).toHaveAttribute('aria-pressed', 'true');
   await page.keyboard.press('ControlOrMeta+z');
   await expect(pedalBlend).toHaveText('64');
   await expect(blend).toHaveAttribute('aria-valuenow', '64');
-  await expect(dryKill).toHaveAttribute('aria-pressed', 'true');
+  await expect(ramping).toHaveAttribute('aria-pressed', 'true');
 });

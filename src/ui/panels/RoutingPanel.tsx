@@ -1,7 +1,6 @@
 import { PARAMS, type PresetParamId } from '../../midi/map';
-import { deriveRouting, spillActive, type Routing } from '../../model/derive';
+import { deriveRouting, type Routing } from '../../model/derive';
 import type { WorkingState } from '../../model/state';
-import { RoutingDiagram } from '../RoutingDiagram';
 import { Toggle3 } from '../Toggle3';
 
 const DESCRIPTION: Record<Routing, string> = {
@@ -19,7 +18,6 @@ export function RoutingPanel({ state, setParam }: { state: WorkingState; setPara
         Routing
       </h2>
       <Toggle3 param={PARAMS.routing} value={state.routing} variant="segmented" onChange={(v) => setParam('routing', v)} />
-      <RoutingDiagram routing={routing} spill={spillActive(state)} />
       <p className="routing-description">{DESCRIPTION[routing]}</p>
     </section>
   );

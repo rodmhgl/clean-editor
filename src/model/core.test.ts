@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PARAMS } from '../midi/map';
+import { PARAMS, paramByCc } from '../midi/map';
 import { dispatch, encodeSendAll, initialEditorState, sendAllOrder, type EditorAction, type EditorState } from './core';
 import { EMPTY_HISTORY } from './history';
 import { defaultWorkingState } from './state';
@@ -29,8 +29,8 @@ describe('the initial Editor State', () => {
 
     expect(state.working).toEqual(defaultWorkingState());
     expect(state.performance).toEqual({ lHold: 0, rHold: 0, ramping: 0, expression: 0 });
-    expect(state.global).toEqual({ midiChannel: 2, dryKill: 0 });
-    expect(state.sync).toEqual({ status: 'possiblyStale', unknownModes: { L: false, R: false } });
+    expect(state.global).toEqual({ midiChannel: 2 });
+    expect(state.sync).toBe('possiblyStale');
     expect(state.slotMap).toEqual({});
     expect(state.history).toEqual(EMPTY_HISTORY);
   });
@@ -53,7 +53,7 @@ describe('restore', () => {
     const edited = run(fresh(), { type: 'sendAllFinished' }, set('mix', 10)).state;
     const { state } = dispatch(edited, { type: 'restore', working, slotMap, midiChannel: 2 });
 
-    expect(state.sync).toEqual({ status: 'possiblyStale', unknownModes: { L: false, R: false } });
+    expect(state.sync).toBe('possiblyStale');
     expect(state.history).toEqual(EMPTY_HISTORY);
   });
 });
@@ -102,9 +102,6 @@ describe('setParam', () => {
     ['spread', 32, 3],
     ['lResonatorType', 31, 1],
     ['rResonatorType', 33, 3],
-    ['lSubdivision', 53, 0],
-    ['rSubdivision', 54, 9],
-    ['clockListen', 51, 127],
   ] as const)('%s sends CC %i = %i and lands in the Working State', (id, cc, value) => {
     const result = dispatch(fresh(), set(id, value));
 
@@ -123,10 +120,6 @@ describe('setParam', () => {
   it('sends switches only as 0 or 127', () => {
     expect(dispatch(fresh(), set('lSwap', 1)).messages).toEqual([[0xb1, 74, 127]]);
     expect(dispatch(fresh(), set('lFootswitch', 1)).messages).toEqual([[0xb1, 103, 127]]);
-  });
-
-  it('never sends a subdivision above double whole (12)', () => {
-    expect(dispatch(fresh(), set('rSubdivision', 40)).messages).toEqual([[0xb1, 54, 12]]);
   });
 
   it.each([
@@ -186,63 +179,12 @@ describe('setParam', () => {
     expect(dispatch(fresh(), set('expression', 12.4)).state.performance.expression).toBe(12);
   });
 
-  it.each([
-    [1, 127],
-    [0, 0],
-  ])('Dry Kill set to %i sends CC 57 = %i and lands in the Global Settings', (value, sent) => {
-    const result = dispatch(fresh(), set('dryKill', value));
-
-    expect(result.messages).toEqual([[0xb1, 57, sent]]);
-    expect(result.state.global.dryKill).toBe(sent);
-  });
-
   it('a single edit never changes the Sync Status', () => {
     for (const status of ['inSync', 'possiblyStale', 'unknown'] as const) {
-      const start = { ...fresh(), sync: { status, unknownModes: { L: status === 'unknown', R: false } } };
+      const start = { ...fresh(), sync: status };
 
-      expect(dispatch(start, set('mix', 3)).state.sync).toEqual(start.sync);
+      expect(dispatch(start, set('mix', 3)).state.sync).toBe(status);
     }
-  });
-});
-
-describe('triggers', () => {
-  it('Tap sends CC 93 and changes nothing else', () => {
-    const result = dispatch(fresh(), { type: 'trigger', id: 'tap' });
-
-    expect(result.messages).toEqual([[0xb1, 93, 127]]);
-    expect(result.state).toEqual(fresh());
-  });
-
-  it.each([
-    ['randomL', 112, { L: true, R: false }],
-    ['randomR', 113, { L: false, R: true }],
-    ['randomBoth', 114, { L: true, R: true }],
-  ] as const)('%s sends CC %i and hides the Mode it picks: Unknown', (id, cc, unknownModes) => {
-    const result = dispatch(fresh(), { type: 'trigger', id });
-
-    expect(result.messages).toEqual([[0xb1, cc, 127]]);
-    expect(result.state.sync).toEqual({ status: 'unknown', unknownModes });
-  });
-
-  it('Factory Reset sends CC 56, empties the Slot Map and makes the Sync Status Possibly Stale', () => {
-    const stored = run(
-      fresh(),
-      { type: 'sendAllFinished' },
-      { type: 'store', slot: 9, origin: { presetId: null, name: 'Untitled' }, writtenAt: 'now' },
-    ).state;
-
-    const result = dispatch(stored, { type: 'trigger', id: 'factoryReset' });
-
-    expect(result.messages).toEqual([[0xb1, 56, 127]]);
-    expect(result.state.slotMap).toEqual({});
-    expect(result.state.sync.status).toBe('possiblyStale');
-  });
-
-  it('Random and Factory Reset keep the undo history', () => {
-    const edited = dispatch(fresh(), set('mix', 1)).state;
-
-    expect(dispatch(edited, { type: 'trigger', id: 'randomL' }).state.history).toEqual(edited.history);
-    expect(dispatch(edited, { type: 'trigger', id: 'factoryReset' }).state.history).toEqual(edited.history);
   });
 });
 
@@ -262,13 +204,12 @@ describe('undo/redo', () => {
     expect(redone.messages).toEqual([[0xb1, 15, 10]]);
   });
 
-  it('records nothing for edits made with undoable: false, or for Performance Controls and Global Settings', () => {
+  it('records nothing for edits made with undoable: false, or for Performance Controls', () => {
     const { state } = run(
       fresh(),
       { type: 'setParam', id: 'rFootswitch', value: 127, undoable: false },
       set('lHold', 127),
       set('expression', 9),
-      set('dryKill', 127),
     );
 
     expect(state.history).toEqual(EMPTY_HISTORY);
@@ -293,7 +234,7 @@ describe('load', () => {
 
     const result = dispatch(start, { type: 'load', working });
 
-    expect(result).toMatchObject({ state: { working, history: EMPTY_HISTORY, sync: { status: 'possiblyStale' } }, messages: [] });
+    expect(result).toMatchObject({ state: { working, history: EMPTY_HISTORY, sync: 'possiblyStale' }, messages: [] });
   });
 });
 
@@ -324,24 +265,21 @@ describe('Slots', () => {
   });
 
   it('recalling a Slot the Slot Map knows sends PC n and makes its snapshot the Working State, In Sync', () => {
-    const result = dispatch({ ...withSlot9(), sync: { status: 'unknown', unknownModes: { L: true, R: true } } }, {
-      type: 'recall',
-      slot: 9,
-    });
+    const result = dispatch({ ...withSlot9(), sync: 'unknown' }, { type: 'recall', slot: 9 });
 
     expect(result.messages).toEqual([[0xc1, 9]]);
     expect(result.state.working.mix).toBe(100);
-    expect(result.state.sync).toEqual({ status: 'inSync', unknownModes: { L: false, R: false } });
+    expect(result.state.sync).toBe('inSync');
     expect(result.state.history).toEqual(EMPTY_HISTORY);
   });
 
-  it('recalling a Slot the Slot Map doesn’t know leaves the Working State, Unknown with both Modes hidden', () => {
+  it('recalling a Slot the Slot Map doesn’t know leaves the Working State, Unknown', () => {
     const start = withSlot9();
     const result = dispatch(start, { type: 'recall', slot: 10 });
 
     expect(result.messages).toEqual([[0xc1, 10]]);
     expect(result.state.working).toEqual(start.working);
-    expect(result.state.sync).toEqual({ status: 'unknown', unknownModes: { L: true, R: true } });
+    expect(result.state.sync).toBe('unknown');
     expect(result.state.history).toEqual(EMPTY_HISTORY);
   });
 
@@ -349,15 +287,10 @@ describe('Slots', () => {
     const result = dispatch(withSlot9(), { type: 'live' });
 
     expect(result.messages).toEqual([[0xc1, 0]]);
-    expect(result.state.sync.status).toBe('possiblyStale');
+    expect(result.state.sync).toBe('possiblyStale');
     expect(result.state.history).toEqual(EMPTY_HISTORY);
   });
 
-  it('a recall leaves Global Settings alone', () => {
-    const start = dispatch(withSlot9(), set('dryKill', 127)).state;
-
-    expect(dispatch(start, { type: 'recall', slot: 9 }).state.global.dryKill).toBe(127);
-  });
 });
 
 describe('forward', () => {
@@ -382,11 +315,9 @@ describe('forward', () => {
     state = forward(state, [0xb1, 21, 0]).state;
     state = forward(state, [0xb1, 105, 1]).state;
     state = forward(state, [0xb1, 100, 70]).state;
-    state = forward(state, [0xb1, 57, 9]).state;
 
     expect(state.working.lModeToggle).toBe(1);
     expect(state.performance).toMatchObject({ lHold: 127, expression: 70 });
-    expect(state.global.dryKill).toBe(127);
   });
 
   it('does not record a forwarded CC for undo', () => {
@@ -403,12 +334,12 @@ describe('forward', () => {
     const start = run(fresh(), { type: 'sendAllFinished' }, set('mix', 1)).state;
     const { state } = forward(start, [0xc1, 0]);
 
-    expect(state.sync.status).toBe('possiblyStale');
+    expect(state.sync).toBe('possiblyStale');
     expect(state.history).toEqual(EMPTY_HISTORY);
   });
 
   it('PC n recalls a Slot by the Slot Map: Unknown when it has no entry, its snapshot In Sync when it has', () => {
-    expect(forward(fresh(), [0xc1, 9]).state.sync.status).toBe('unknown');
+    expect(forward(fresh(), [0xc1, 9]).state.sync).toBe('unknown');
 
     const stored = run(
       fresh(),
@@ -418,17 +349,7 @@ describe('forward', () => {
     ).state;
     const { state } = forward(stored, [0xc1, 9]);
     expect(state.working.mix).toBe(100);
-    expect(state.sync.status).toBe('inSync');
-  });
-
-  it('a Random CC makes the Sync Status Unknown', () => {
-    expect(forward(fresh(), [0xb1, 113, 1]).state.sync).toEqual({ status: 'unknown', unknownModes: { L: false, R: true } });
-  });
-
-  it('Factory Reset empties the Slot Map', () => {
-    const stored = dispatch(fresh(), { type: 'store', slot: 9, origin: { presetId: null, name: 'x' }, writtenAt: 'when' }).state;
-
-    expect(forward(stored, [0xb1, 56, 1]).state.slotMap).toEqual({});
+    expect(state.sync).toBe('inSync');
   });
 
   it('Save to Slot forgets that Slot, as the editor can’t know what the pedal held', () => {
@@ -462,13 +383,13 @@ describe('receive (Pass-through)', () => {
   it('never promotes Unknown to In Sync', () => {
     const unknown = receive(fresh(), [0xc1, 9]).state;
 
-    expect(unknown.sync.status).toBe('unknown');
-    expect(receive(unknown, [0xb1, 15, 3]).state.sync.status).toBe('unknown');
+    expect(unknown.sync).toBe('unknown');
+    expect(receive(unknown, [0xb1, 15, 3]).state.sync).toBe('unknown');
   });
 
   it('follows the Slot recall rules for Program Changes', () => {
-    expect(receive(fresh(), [0xc1, 9]).state.sync.status).toBe('unknown');
-    expect(receive(fresh(), [0xc1, 0]).state.sync.status).toBe('possiblyStale');
+    expect(receive(fresh(), [0xc1, 9]).state.sync).toBe('unknown');
+    expect(receive(fresh(), [0xc1, 0]).state.sync).toBe('possiblyStale');
 
     const stored = run(
       fresh(),
@@ -479,13 +400,7 @@ describe('receive (Pass-through)', () => {
     const { state, messages } = receive(stored, [0xc1, 9]);
     expect(messages).toEqual([[0xc1, 9]]);
     expect(state.working.mix).toBe(100);
-    expect(state.sync.status).toBe('inSync');
-  });
-
-  it('always passes MIDI clock through, changing nothing', () => {
-    for (const bytes of [[0xf8], [0xfa], [0xfb], [0xfc]]) {
-      expect(receive(fresh(), bytes)).toEqual({ state: fresh(), messages: [bytes] });
-    }
+    expect(state.sync).toBe('inSync');
   });
 
   it('forwards nothing, and changes nothing, on another MIDI channel', () => {
@@ -494,9 +409,10 @@ describe('receive (Pass-through)', () => {
     }
   });
 
-  it('drops SysEx and other system messages', () => {
-    expect(receive(fresh(), [0xf0, 0x7e, 0xf7])).toEqual({ state: fresh(), messages: [] });
-    expect(receive(fresh(), [0xfe])).toEqual({ state: fresh(), messages: [] });
+  it('drops SysEx, MIDI clock and other system messages', () => {
+    for (const bytes of [[0xf0, 0x7e, 0xf7], [0xfe], [0xf8], [0xfa], [0xfb], [0xfc]]) {
+      expect(receive(fresh(), bytes), String(bytes)).toEqual({ state: fresh(), messages: [] });
+    }
   });
 
   it('routes by the Editor State’s MIDI channel', () => {
@@ -511,7 +427,7 @@ describe('MIDI channel', () => {
   it('setMidiChannel sends nothing', () => {
     const result = dispatch(fresh(), { type: 'setMidiChannel', midiChannel: 7 });
 
-    expect(result).toEqual({ state: { ...fresh(), global: { midiChannel: 7, dryKill: 0 } }, messages: [] });
+    expect(result).toEqual({ state: { ...fresh(), global: { midiChannel: 7 } }, messages: [] });
   });
 
   it.each([
@@ -524,7 +440,7 @@ describe('MIDI channel', () => {
 
     expect(result.messages).toEqual([[status, 0]]);
     expect(result.state.global.midiChannel).toBe(midiChannel);
-    expect(result.state.sync.status).toBe('possiblyStale');
+    expect(result.state.sync).toBe('possiblyStale');
     expect(result.state.history).toEqual(EMPTY_HISTORY);
   });
 });
@@ -532,20 +448,14 @@ describe('MIDI channel', () => {
 describe('connection and Send All', () => {
   it('connecting makes the Sync Status Possibly Stale; a finished Send All makes it In Sync', () => {
     const inSync = dispatch(fresh(), { type: 'sendAllFinished' });
-    expect(inSync).toMatchObject({ state: { sync: { status: 'inSync' } }, messages: [] });
+    expect(inSync).toMatchObject({ state: { sync: 'inSync' }, messages: [] });
 
-    expect(dispatch(inSync.state, { type: 'connected' })).toMatchObject({ state: { sync: { status: 'possiblyStale' } }, messages: [] });
+    expect(dispatch(inSync.state, { type: 'connected' })).toMatchObject({ state: { sync: 'possiblyStale' }, messages: [] });
   });
 
-  it('a finished Send All makes the Modes known again', () => {
-    const { state } = run(fresh(), { type: 'trigger', id: 'randomBoth' }, { type: 'sendAllFinished' });
-
-    expect(state.sync.unknownModes).toEqual({ L: false, R: false });
-  });
-
-  it('sends every Working State control once, in order dips → toggles → Hidden Options → knobs → footswitches → subdivisions', () => {
+  it('sends every Working State control once, in order dips → toggles → Hidden Options → knobs → footswitches', () => {
     const groups = sendAllOrder().map((id) => PARAMS[id].group);
-    const rank = (g: string) => ['dipRamp', 'dipCustom', 'toggle', 'hidden', 'knob', 'footswitch', 'tempo'].indexOf(g);
+    const rank = (g: string) => ['dipRamp', 'dipCustom', 'toggle', 'hidden', 'knob', 'footswitch'].indexOf(g);
 
     expect(groups.map(rank)).toEqual([...groups.map(rank)].sort((a, b) => a - b));
     expect(new Set(sendAllOrder())).toEqual(new Set(Object.keys(defaultWorkingState())));
@@ -554,7 +464,7 @@ describe('connection and Send All', () => {
 
   it('encodes the Working State as CCs on the MIDI channel, in Send All order', () => {
     const working = { ...defaultWorkingState(), mix: 100, lSwap: 127, routing: 2, lFootswitch: 127, glue: 90, spread: 3 };
-    const state = { ...fresh(), working, global: { midiChannel: 2, dryKill: 0 } };
+    const state = { ...fresh(), working, global: { midiChannel: 2 } };
 
     expect(encodeSendAll(state)).toEqual([
       ...[61, 62, 63, 64, 65, 66, 67, 68].map((cc) => [0xb1, cc, 0]), // Ramp / Expression targets
@@ -588,14 +498,11 @@ describe('connection and Send All', () => {
       [0xb1, 18, 64], // Blend
       [0xb1, 102, 0], // R Footswitch
       [0xb1, 103, 127], // L Footswitch
-      [0xb1, 53, 6], // L Subdivision: quarter
-      [0xb1, 54, 6], // R Subdivision: quarter
-      [0xb1, 51, 0], // Clock Listen
     ]);
   });
 
-  it('never sends Performance Controls or Global Settings', () => {
-    for (const id of ['lHold', 'rHold', 'ramping', 'tap', 'dryKill', 'factoryReset']) expect(sendAllOrder()).not.toContain(id);
+  it('never sends Performance Controls', () => {
+    for (const id of ['lHold', 'rHold', 'ramping', 'expression']) expect(sendAllOrder()).not.toContain(id);
   });
 });
 
@@ -609,18 +516,13 @@ describe('the MIDI map', () => {
     expect([state.lResonatorType, state.rResonatorType]).toEqual([2, 2]);
   });
 
-  it('has 13 subdivisions, double whole sending 12', () => {
-    expect(PARAMS.lSubdivision.values).toHaveLength(13);
-    expect(PARAMS.lSubdivision.values.at(-1)).toEqual({ label: 'double whole', value: 12 });
+  it('keeps Performance Controls out of Presets', () => {
+    for (const id of ['lHold', 'rHold', 'expression', 'ramping'] as const) expect(PARAMS[id].scope, id).toBe('performance');
+    for (const id of ['expression', 'ramping']) expect(Object.keys(defaultWorkingState())).not.toContain(id);
   });
 
-  it('keeps Performance Controls and Global Settings out of Presets; subdivisions and Clock Listen are saved', () => {
-    for (const id of ['lHold', 'rHold', 'expression', 'ramping', 'tap', 'randomL', 'randomR', 'randomBoth'] as const) {
-      expect(PARAMS[id].scope, id).toBe('performance');
-    }
-    expect([PARAMS.dryKill.scope, PARAMS.factoryReset.scope]).toEqual(['global', 'global']);
-    expect([PARAMS.lSubdivision.scope, PARAMS.rSubdivision.scope, PARAMS.clockListen.scope]).toEqual(['preset', 'preset', 'preset']);
-    for (const id of ['expression', 'ramping', 'dryKill']) expect(Object.keys(defaultWorkingState())).not.toContain(id);
+  it('has none of the Lost+Found-only controls: Clock Listen, subdivisions, Factory Reset, Dry Kill, Tap or Random', () => {
+    for (const cc of [51, 53, 54, 56, 57, 93, 112, 113, 114]) expect(paramByCc(cc), `CC ${cc}`).toBeUndefined();
   });
 
   it('names Sweep B/T and Polarity F/R', () => {

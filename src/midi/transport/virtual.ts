@@ -43,13 +43,12 @@ function effectNote(param: ParamDef, state: PedalState): string {
     if (param.id === c.hold) return ` → ${channelLabels(channel, state).hold} ${onOff}`;
     if (param.id === c.resonatorType) return ` → ${deriveResonatorType(channel, state)}`;
   }
-  if (param.id === PARAMS.dryKill.id || param.id === PARAMS.clockListen.id) return ` → ${onOff}`;
   return '';
 }
 
 const PRESET_PARAM_IDS = Object.keys(defaultWorkingState()) as PresetParamId[];
 
-/** What a Slot saves: the Preset controls (hardware checks #7, #8), not Global Settings or Performance Controls. */
+/** What a Slot saves: the Preset controls (hardware checks #7, #8), not Performance Controls. */
 const presetPart = (state: PedalState) =>
   Object.fromEntries(PRESET_PARAM_IDS.map((id) => [id, state[id]])) as WorkingState;
 
@@ -63,13 +62,8 @@ export function createVirtualPedal(midiChannel = DEFAULT_MIDI_CHANNEL): VirtualP
   let settingMidiChannel = false;
   const listeners = new Set<() => void>();
 
-  /** MIDI clock ticks since the last other message, logged as one row that counts them rather than one row each. */
-  let clockTicks = 0;
-
-  /** Logs `text`, or with `replaceLast` rewrites the newest row (a run of clock ticks). */
-  function update(next: Omit<VirtualPedalSnapshot, 'log'>, text: string, replaceLast = false) {
-    const log = replaceLast ? snapshot.log.slice(0, -1) : snapshot.log;
-    snapshot = { ...next, log: [...log, { id: nextLogId++, text }] };
+  function update(next: Omit<VirtualPedalSnapshot, 'log'>, text: string) {
+    snapshot = { ...next, log: [...snapshot.log, { id: nextLogId++, text }] };
     listeners.forEach((l) => l());
   }
 
@@ -79,13 +73,6 @@ export function createVirtualPedal(midiChannel = DEFAULT_MIDI_CHANNEL): VirtualP
     let { state, midiChannel } = snapshot;
     let text: string;
     const what = msg.kind === 'cc' ? `CC ${msg.cc} = ${msg.value}` : msg.kind === 'pc' ? `PC ${msg.program}` : '';
-
-    if (reading.kind === 'clock' && reading.message === 'Clock') {
-      const following = isOn(state.clockListen) ? 'tempo follows it' : 'ignored (Clock Listen off)';
-      update({ state, midiChannel }, `MIDI Clock ×${++clockTicks} → ${following}`, clockTicks > 1);
-      return;
-    }
-    clockTicks = 0;
 
     if (msg.kind === 'pc' && settingMidiChannel) {
       settingMidiChannel = false;
@@ -118,26 +105,12 @@ export function createVirtualPedal(midiChannel = DEFAULT_MIDI_CHANNEL): VirtualP
         case 'noSuchSlot':
           text = `${what} → no such Slot, nothing ${reading.via === 'recall' ? 'changes' : 'stored'}`;
           break;
-        case 'trigger':
-          if (reading.id === PARAMS.factoryReset.id) {
-            // Whether the reset also restores these is hardware check #13.
-            slots.clear();
-            state = { ...defaultPedalState(), dryKill: state.dryKill };
-            text = `${what} → ${PARAMS.factoryReset.label} → every Slot erased, controls back to defaults (assumed: MIDI channel and Dry Kill kept)`;
-          } else {
-            text = `${what} → ${PARAMS[reading.id].label}`;
-          }
-          break;
         case 'param': {
           const param: ParamDef = PARAMS[reading.id];
           state = { ...state, [reading.id]: reading.value };
           text = `${what} → ${param.label}${effectNote(param, state)}`;
           break;
         }
-        // Start, Stop and Continue: the manuals only say the pedal follows clock ticks (hardware check #17).
-        case 'clock':
-          text = `MIDI ${reading.message} → no effect (assumed)`;
-          break;
         case 'unmapped':
           text = `${what} → (not in MIDI map)`;
           break;
@@ -158,7 +131,6 @@ export function createVirtualPedal(midiChannel = DEFAULT_MIDI_CHANNEL): VirtualP
     getSnapshot: () => snapshot,
     powerUpHoldingBothFootswitches() {
       settingMidiChannel = true;
-      clockTicks = 0;
       update(snapshot, 'Powered up holding both footswitches → waiting for a Program Change to set the MIDI channel');
     },
     subscribe(cb) {

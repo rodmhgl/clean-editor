@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { decode } from '../midi/decode';
 import type { MidiMessage } from '../midi/encode';
-import { PARAMS, RANDOM_PARAMS, paramByCc, type RandomTarget, type SettableParamId } from '../midi/map';
+import { paramByCc, type ParamId } from '../midi/map';
 import { createThrottle } from '../midi/throttle';
 import { VIRTUAL_PEDAL_PORT, createVirtualPedal, type VirtualPedal } from '../midi/transport/virtual';
 import type { MidiPort } from '../midi/transport/types';
@@ -9,7 +9,6 @@ import { requestWebMidi, type WebMidi } from '../midi/transport/webmidi';
 import { dispatch, encodeParam, initialEditorState, sendAllOrder, type EditorAction, type EditorState } from '../model/core';
 import * as history from '../model/history';
 import type { SlotOrigin } from '../model/slotMap';
-import { INITIAL_TAP_STATE, nextTap, type TapState } from '../model/tempo';
 import type { WorkingState } from '../model/state';
 import { logSent, type SentMessage } from './monitor';
 import { DEFAULT_SETTINGS, type Session } from './session';
@@ -43,14 +42,13 @@ type EditorStore = {
   sent: SentMessage[];
   /** The Slot the Slot controls act on, 1–122. */
   selectedSlot: number;
-  tapTempo: TapState;
   canUndo: boolean;
   canRedo: boolean;
   /**
-   * Sets any control that holds a value (Working State, Performance Control or Global Setting) and sends it.
+   * Sets any control (Working State or Performance Control) and sends it.
    * Working State edits are undoable unless `undoable: false`.
    */
-  setParam(id: SettableParamId, value: number, options?: { undoable?: boolean }): void;
+  setParam(id: ParamId, value: number, options?: { undoable?: boolean }): void;
   /** Starts a knob drag: every edit until `endGesture` undoes as one step. */
   beginGesture(): void;
   endGesture(): void;
@@ -61,14 +59,9 @@ type EditorStore = {
    * Replaces the whole Working State (a recalled Preset, or New) and sends it with Send All. The Sync Status is
    * Possibly Stale until that finishes, and stays so with no output connected. Resolves like `sendAll`.
    * Clears the undo history: it is cleared whenever the pedal's whole state is replaced in a way the editor can't
-   * follow (here, until Send All finishes; also a Slot recall and going Live), and kept when only some controls become
-   * uncertain (Random, Factory Reset).
+   * follow (here, until Send All finishes; also a Slot recall and going Live).
    */
   loadWorking(working: WorkingState): Promise<boolean>;
-  /** Sends Tap Tempo and updates the editor's own BPM. */
-  tap(): void;
-  /** Fires the pedal's own Random trigger. The editor can't know the result, so the Sync Status becomes Unknown. */
-  random(target: RandomTarget): void;
   selectSlot(slot: number): void;
   /**
    * Recalls a Slot with PC n. A Slot the Slot Map knows makes its snapshot the Working State, In Sync; any other
@@ -84,8 +77,6 @@ type EditorStore = {
   storeSlot(slot: number, origin: SlotOrigin, working?: WorkingState): Promise<boolean>;
   /** Sends PC 0: the pedal follows its physical controls, which the editor can't read. Clears the undo history. */
   goLive(): void;
-  /** Sends Factory Reset (CC 56), erasing every Slot and so the Slot Map. The UI confirms first; not undoable. */
-  factoryReset(): void;
   /**
    * The MIDI channel wizard's power-up step is done by hand on a real pedal. The Virtual Pedal has no power
    * lead to pull, so this simulates it there.
@@ -105,8 +96,8 @@ type EditorStore = {
   forward(bytes: MidiMessage): void;
   /**
    * A message from the selected MIDI input, routed by MIDI channel (SPEC.md §5.8). On the pedal's MIDI channel it is
-   * passed through like `forward`: sent unchanged, never throttled, and followed. MIDI clock always passes. Anything on
-   * another MIDI channel is ignored and never sent.
+   * passed through like `forward`: sent unchanged, never throttled, and followed. Anything on another MIDI channel, and
+   * anything with no MIDI channel (MIDI clock, SysEx), is ignored and never sent.
    */
   receive(bytes: MidiMessage): void;
   /**
@@ -222,7 +213,6 @@ export function createEditorStore(virtualPedal: VirtualPedal, deps: EditorDeps =
       sendingAll: false,
       sent: [],
       selectedSlot: 1,
-      tapTempo: INITIAL_TAP_STATE,
       canUndo: false,
       canRedo: false,
       setParam(id, value, { undoable } = {}) {
@@ -246,13 +236,6 @@ export function createEditorStore(virtualPedal: VirtualPedal, deps: EditorDeps =
         abandonSendAll();
         return Promise.resolve(false);
       },
-      tap() {
-        set({ tapTempo: nextTap(get().tapTempo, Date.now()) });
-        apply({ type: 'trigger', id: PARAMS.tap.id });
-      },
-      random(target) {
-        apply({ type: 'trigger', id: RANDOM_PARAMS[target] });
-      },
       selectSlot(selectedSlot) {
         set({ selectedSlot });
       },
@@ -268,9 +251,6 @@ export function createEditorStore(virtualPedal: VirtualPedal, deps: EditorDeps =
       },
       goLive() {
         apply({ type: 'live' });
-      },
-      factoryReset() {
-        apply({ type: 'trigger', id: PARAMS.factoryReset.id });
       },
       pedalPoweredUpForMidiChannel() {
         if (get().isOutputVirtual()) virtualPedal.powerUpHoldingBothFootswitches();

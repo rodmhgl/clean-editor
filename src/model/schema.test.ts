@@ -8,11 +8,11 @@ const shimmer: Preset = {
   notes: 'Big wash',
   createdAt: '2026-10-01T10:00:00.000Z',
   modifiedAt: '2026-10-02T11:30:00.000Z',
-  params: { ...defaultWorkingState(), lModify: 90, routing: 2, lSwap: 127, rSubdivision: 3 },
+  params: { ...defaultWorkingState(), lModify: 90, routing: 2, lSwap: 127 },
 };
 
 describe('serializePreset', () => {
-  it('writes the envelope first, then every preset param and nothing global or performance', () => {
+  it('writes the envelope first, then every preset param and no Performance Controls', () => {
     const text = serializePreset(shimmer);
     const file = JSON.parse(text);
 
@@ -31,17 +31,8 @@ describe('serializePreset', () => {
     expect(file.schemaVersion).toBe(3);
     expect(typeof file.appVersion).toBe('string');
     expect(Object.keys(file.params).slice(0, 5)).toEqual(['lTime', 'mix', 'rTime', 'lModify', 'rModify']);
-    expect(file.params).toMatchObject({ lModify: 90, routing: 2, lSwap: 127, rSubdivision: 3, clockListen: 0 });
-    for (const excluded of [
-      'lHold',
-      'rHold',
-      'ramping',
-      'tap',
-      'expression',
-      'dryKill',
-      'factoryReset',
-      'randomBoth',
-    ]) {
+    expect(file.params).toMatchObject({ lModify: 90, routing: 2, lSwap: 127 });
+    for (const excluded of ['lHold', 'rHold', 'ramping', 'expression']) {
       expect(file.params, excluded).not.toHaveProperty(excluded);
     }
   });
@@ -173,11 +164,11 @@ describe('parsePreset normalises params the way the pedal decodes them, and repo
     expect(result.warnings).toEqual(['mix missing: set to 64', 'bank missing: set to 0']);
   });
 
-  it('drops unknown params, including global and performance ones', () => {
-    const result = parseParams({ sparkle: 3, dryKill: 127 });
+  it('drops unknown params, including Performance Controls', () => {
+    const result = parseParams({ sparkle: 3, expression: 127 });
     expect(result.preset.params).not.toHaveProperty('sparkle');
-    expect(result.preset.params).not.toHaveProperty('dryKill');
-    expect(result.warnings).toEqual(['Unknown param sparkle dropped', 'Unknown param dryKill dropped']);
+    expect(result.preset.params).not.toHaveProperty('expression');
+    expect(result.warnings).toEqual(['Unknown param sparkle dropped', 'Unknown param expression dropped']);
   });
 
   it('reads toggles ≤1 as 1 and ≥3 as 3, switches ≥1 as 127, and clamps continuous values to 0–127', () => {

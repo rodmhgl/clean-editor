@@ -8,14 +8,14 @@ import { libraryReachable, useLibraryStore } from '../store/library';
 
 type KeyLike = Pick<KeyboardEvent, 'key' | 'metaKey' | 'ctrlKey' | 'shiftKey' | 'altKey' | 'repeat'>;
 
-type Command = 'save' | 'sendAll' | 'randomBoth' | 'hiddenOptions';
+type Command = 'save' | 'sendAll' | 'hiddenOptions';
 
 export type Shortcut =
   | { type: 'undo' | 'redo' | 'help' | Command }
   | { type: 'toggle'; channel: Channel; position: 1 | 2 | 3 };
 
 /** ⌘ (Ctrl elsewhere) + key. */
-const COMMANDS: Record<string, Command> = { s: 'save', e: 'sendAll', r: 'randomBoth', h: 'hiddenOptions' };
+const COMMANDS: Record<string, Command> = { s: 'save', e: 'sendAll', h: 'hiddenOptions' };
 
 /** Fields whose own text undo ⌘Z should reach instead. */
 const TEXT_EDIT = 'input:not([type="checkbox"], [type="radio"], [type="range"], [type="button"]), textarea, [contenteditable]';
@@ -23,12 +23,12 @@ const TEXT_EDIT = 'input:not([type="checkbox"], [type="radio"], [type="range"], 
 /** Fields where 1–6 and ? are typed (or pick an option) rather than acting as shortcuts. */
 const TEXT_ENTRY = `${TEXT_EDIT}, select`;
 
-/** Where a key belongs to the focused field instead. ⌘S, ⌘E, ⌘R and ⌘H mean nothing to a field, so work everywhere. */
+/** Where a key belongs to the focused field instead. ⌘S, ⌘E and ⌘H mean nothing to a field, so work everywhere. */
 const TEXT_OWNS: Partial<Record<Shortcut['type'], string>> = { undo: TEXT_EDIT, redo: TEXT_EDIT, help: TEXT_ENTRY, toggle: TEXT_ENTRY };
 
 /**
- * The editor's keyboard shortcuts (SPEC.md §5.9, §5.11), with ⌘ on a Mac and Ctrl elsewhere. Space taps in
- * `TempoPanel`, which owns the Tap flash. Held keys repeat only undo/redo.
+ * The editor's keyboard shortcuts (SPEC.md §5.9, §5.11), with ⌘ on a Mac and Ctrl elsewhere. Held keys repeat only
+ * undo/redo.
  */
 export function shortcutFor(e: KeyLike, mac: boolean): Shortcut | null {
   const key = e.key.toLowerCase();
@@ -86,8 +86,6 @@ function run(shortcut: Shortcut) {
       return void save();
     case 'sendAll':
       return void editor.sendAll();
-    case 'randomBoth':
-      return editor.random('both');
     case 'hiddenOptions':
       return focusHiddenOptions();
     case 'help':

@@ -33,10 +33,10 @@ describe('shortcutFor', () => {
     expect(shortcutFor(key('z', { ctrlKey: true, repeat: true }), PC)).toEqual({ type: 'undo' });
   });
 
-  it('maps ⌘S, ⌘E, ⌘R and ⌘H (Ctrl elsewhere)', () => {
+  it('maps ⌘S, ⌘E and ⌘H (Ctrl elsewhere)', () => {
     expect(shortcutFor(key('s', { metaKey: true }), MAC)).toEqual({ type: 'save' });
     expect(shortcutFor(key('e', { metaKey: true }), MAC)).toEqual({ type: 'sendAll' });
-    expect(shortcutFor(key('r', { metaKey: true }), MAC)).toEqual({ type: 'randomBoth' });
+    expect(shortcutFor(key('r', { metaKey: true }), MAC)).toBeNull();
     expect(shortcutFor(key('h', { metaKey: true }), MAC)).toEqual({ type: 'hiddenOptions' });
     expect(shortcutFor(key('S', { ctrlKey: true }), PC)).toEqual({ type: 'save' });
     expect(shortcutFor(key('e', { ctrlKey: true }), PC)).toEqual({ type: 'sendAll' });

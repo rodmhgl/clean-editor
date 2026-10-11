@@ -1,9 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { PARAMS, isOn, switchValue } from '../../midi/map';
 import { useEditorStore } from '../../store/editorStore';
 import { MIDI_CHANNELS, midiChannelLabel } from '../midiChannels';
-import { helpFor } from '../help/ControlHelpTip';
-import { SwitchButton } from '../SwitchButton';
 
 /** A modal dialog that is open while mounted. Escape or the backdrop's close request calls onClose. */
 function Modal({ label, onClose, children }: { label: string; onClose(): void; children: ReactNode }) {
@@ -135,42 +132,10 @@ export function MidiChannelWizard({ onClose }: { onClose(): void }) {
   );
 }
 
-/** Factory Reset erases every Slot, so it only goes out after an explicit confirmation. */
-function FactoryResetConfirm({ onClose }: { onClose(): void }) {
-  const factoryReset = useEditorStore((s) => s.factoryReset);
-  return (
-    <Modal label="Factory Reset" onClose={onClose}>
-      <h2 className="modal-title">Factory Reset the pedal?</h2>
-      <p>
-        This erases every Slot on the pedal and returns it to its factory settings (CC {PARAMS.factoryReset.cc}). It
-        can’t be undone, and the editor can’t restore the Slots for you.
-      </p>
-      <div className="modal-actions">
-        <button type="button" className="bar-button" autoFocus onClick={onClose}>
-          Cancel
-        </button>
-        <button
-          type="button"
-          className="bar-button is-danger"
-          onClick={() => {
-            factoryReset();
-            onClose();
-          }}
-        >
-          Erase everything
-        </button>
-      </div>
-    </Modal>
-  );
-}
-
-/** Settings that no Preset changes: MIDI channel, Dry Kill, and Factory Reset (SPEC.md §5.5). */
+/** Settings that no Preset changes: the MIDI channel (SPEC.md §5.5). */
 export function GlobalSettingsPanel() {
   const midiChannel = useEditorStore((s) => s.editor.global.midiChannel);
-  const dryKill = useEditorStore((s) => isOn(s.editor.global.dryKill));
-  const setParam = useEditorStore((s) => s.setParam);
-  const [open, setOpen] = useState<'wizard' | 'reset' | null>(null);
-  const close = () => setOpen(null);
+  const [wizardOpen, setWizardOpen] = useState(false);
 
   return (
     <section className="card global-card" aria-labelledby="global-heading">
@@ -185,16 +150,11 @@ export function GlobalSettingsPanel() {
         <output aria-label="MIDI channel" className="global-value">
           {midiChannelLabel(midiChannel)}
         </output>
-        <button type="button" className="bar-button" onClick={() => setOpen('wizard')}>
+        <button type="button" className="bar-button" onClick={() => setWizardOpen(true)}>
           Set pedal’s MIDI channel…
         </button>
       </div>
-      <SwitchButton param={PARAMS.dryKill} on={dryKill} onToggle={() => setParam(PARAMS.dryKill.id, switchValue(PARAMS.dryKill, !dryKill))} />
-      <button type="button" className="bar-button is-danger" {...helpFor(PARAMS.factoryReset)} onClick={() => setOpen('reset')}>
-        Factory Reset…
-      </button>
-      {open === 'wizard' && <MidiChannelWizard onClose={close} />}
-      {open === 'reset' && <FactoryResetConfirm onClose={close} />}
+      {wizardOpen && <MidiChannelWizard onClose={() => setWizardOpen(false)} />}
     </section>
   );
 }

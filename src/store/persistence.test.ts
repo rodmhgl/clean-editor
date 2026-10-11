@@ -75,7 +75,7 @@ describe('startSession', () => {
     await startSession(memoryStorage(session).storage, stores);
 
     expect(stores.editor.getState()).toMatchObject({
-      editor: { working, slotMap: session.slotMap, global: { midiChannel: 7 }, sync: { status: 'possiblyStale' } },
+      editor: { working, slotMap: session.slotMap, global: { midiChannel: 7 }, sync: 'possiblyStale' },
       outputId: 'out-1',
       autoSendAll: false,
     });
@@ -132,11 +132,11 @@ describe('keepSession', () => {
     });
   });
 
-  it('writes nothing for changes it doesn’t keep, like the MIDI Monitor or Tap Tempo', async () => {
+  it('writes nothing for changes it doesn’t keep, like the MIDI Monitor or Performance Controls', async () => {
     const memory = memoryStorage();
     keepSession(memory.storage, stores);
 
-    stores.editor.getState().tap();
+    stores.editor.getState().setParam('expression', 90);
     stores.editor.getState().selectSlot(9);
     await vi.runAllTimersAsync();
 

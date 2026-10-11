@@ -10,10 +10,10 @@ export type ParamDef = {
   id: string;
   label: string;
   cc: number;
-  kind: 'continuous' | 'toggle3' | 'switch' | 'trigger' | 'enum';
+  kind: 'continuous' | 'toggle3' | 'switch';
   values?: { label: string; value: number }[];
-  group: 'knob' | 'hidden' | 'toggle' | 'dipRamp' | 'dipCustom' | 'footswitch' | 'tempo' | 'utility';
-  scope: 'preset' | 'global' | 'performance';
+  group: 'knob' | 'hidden' | 'toggle' | 'dipRamp' | 'dipCustom' | 'footswitch' | 'performance';
+  scope: 'preset' | 'performance';
   min: number;
   max: number;
   default: number;
@@ -49,23 +49,6 @@ const SWITCH_VALUES = [
   { label: 'Off', value: 0 },
   { label: 'On', value: 127 },
 ];
-
-/** Tap subdivisions (SPEC.md §4.6); the pedal reads anything above 11 as double whole, so it sends 12. */
-const SUBDIVISIONS = [
-  'thirty-second',
-  'sixteenth',
-  'triplet sixteenth',
-  'eighth',
-  'triplet eighth',
-  'dotted eighth',
-  'quarter',
-  'triplet quarter',
-  'dotted quarter',
-  'half',
-  'dotted half',
-  'whole',
-  'double whole',
-].map((label, value) => ({ label, value }));
 
 /** The pedal's numbered memory locations; PC n recalls Slot n (SPEC.md §4.7). */
 export const SLOT_COUNT = 122;
@@ -437,40 +420,14 @@ export const PARAMS = {
     default: 0,
     help: 'Engages the Right Effect’s Hold while pressed, like holding the right footswitch.',
   },
-  // Tempo (SPEC.md §3.6, §4.6).
-  lSubdivision: {
-    id: 'lSubdivision',
-    label: 'L Subdivision',
-    cc: 53,
-    kind: 'enum',
-    values: SUBDIVISIONS,
-    group: 'tempo',
-    scope: 'preset',
-    min: 0,
-    max: 12,
-    default: 6,
-    help: 'How the Left Channel divides the tapped tempo.',
-  },
-  rSubdivision: {
-    id: 'rSubdivision',
-    label: 'R Subdivision',
-    cc: 54,
-    kind: 'enum',
-    values: SUBDIVISIONS,
-    group: 'tempo',
-    scope: 'preset',
-    min: 0,
-    max: 12,
-    default: 6,
-    help: 'How the Right Channel divides the tapped tempo.',
-  },
+  // Ramping and Expression (SPEC.md §4.6): Performance Controls, like Hold.
   ramping: {
     id: 'ramping',
     label: 'Ramping',
     cc: 52,
     kind: 'switch',
     values: SWITCH_VALUES,
-    group: 'tempo',
+    group: 'performance',
     scope: 'performance',
     min: 0,
     max: 127,
@@ -478,106 +435,17 @@ export const PARAMS = {
     // CC 52 is "Stop Ramping" in the manual: 0 stops the ramp, ≥1 lets it run (hardware check #1).
     help: 'Lets ramping run (On) or stops it (Off).',
   },
-  tap: {
-    id: 'tap',
-    label: 'Tap Tempo',
-    cc: 93,
-    kind: 'trigger',
-    group: 'tempo',
-    scope: 'performance',
-    min: 0,
-    max: 127,
-    default: 127,
-    help: 'Tap the tempo (or press Space). Ignored while the pedal follows MIDI clock.',
-  },
   expression: {
     id: 'expression',
     label: 'Expression',
     cc: 100,
     kind: 'continuous',
-    group: 'tempo',
+    group: 'performance',
     scope: 'performance',
     min: 0,
     max: 127,
     default: 0,
     help: 'Moves the Ramp / Expression targets like an expression pedal, from heel (0) to toe (127).',
-  },
-  clockListen: {
-    id: 'clockListen',
-    label: 'Clock Listen',
-    cc: 51,
-    kind: 'switch',
-    values: SWITCH_VALUES,
-    group: 'tempo',
-    // Saved per Slot (hardware check #8), so it belongs to the Preset.
-    scope: 'preset',
-    min: 0,
-    max: 127,
-    default: 0,
-    help: 'Makes the pedal follow incoming MIDI clock. Saved with the Preset.',
-  },
-  // Global Settings (SPEC.md §5.5): pedal settings that no Preset changes.
-  dryKill: {
-    id: 'dryKill',
-    label: 'Dry Kill',
-    cc: 57,
-    kind: 'switch',
-    values: SWITCH_VALUES,
-    group: 'utility',
-    scope: 'global',
-    min: 0,
-    max: 127,
-    default: 0,
-    help: 'Removes the dry signal from the output, for wet/dry setups. Not part of any Preset.',
-  },
-  factoryReset: {
-    id: 'factoryReset',
-    label: 'Factory Reset',
-    cc: 56,
-    kind: 'trigger',
-    group: 'utility',
-    scope: 'global',
-    min: 0,
-    max: 127,
-    default: 127,
-    help: 'Erases every Slot and returns the pedal to its factory settings.',
-  },
-  // The pedal's own Random triggers (SPEC.md §4.6): the editor can't know what they pick.
-  randomL: {
-    id: 'randomL',
-    label: 'Random L Mode',
-    cc: 112,
-    kind: 'trigger',
-    group: 'utility',
-    scope: 'performance',
-    min: 0,
-    max: 127,
-    default: 127,
-    help: 'The pedal picks a random Left Mode. The editor can no longer tell which.',
-  },
-  randomR: {
-    id: 'randomR',
-    label: 'Random R Mode',
-    cc: 113,
-    kind: 'trigger',
-    group: 'utility',
-    scope: 'performance',
-    min: 0,
-    max: 127,
-    default: 127,
-    help: 'The pedal picks a random Right Mode. The editor can no longer tell which.',
-  },
-  randomBoth: {
-    id: 'randomBoth',
-    label: 'Random Both Modes',
-    cc: 114,
-    kind: 'trigger',
-    group: 'utility',
-    scope: 'performance',
-    min: 0,
-    max: 127,
-    default: 127,
-    help: 'The pedal picks random Modes for both Channels. The editor can no longer tell which.',
   },
 } as const satisfies Record<string, ParamDef>;
 
@@ -588,23 +456,10 @@ export type PresetParamId = {
   [K in ParamId]: (typeof PARAMS)[K]['scope'] extends 'preset' ? K : never;
 }[ParamId];
 
-/** Params with a value the editor holds: every one but the triggers, which only fire. */
-export type SettableParamId = {
-  [K in ParamId]: (typeof PARAMS)[K]['kind'] extends 'trigger' ? never : K;
-}[ParamId];
-
-/** Params any value fires (Tap, Random, Factory Reset): they hold no value. */
-export type TriggerParamId = Exclude<ParamId, SettableParamId>;
-
-/** Performance Controls with a value: Hold, Ramping and Expression. */
+/** Performance Controls: Hold, Ramping and Expression. */
 export type PerformanceParamId = {
-  [K in SettableParamId]: (typeof PARAMS)[K]['scope'] extends 'performance' ? K : never;
-}[SettableParamId];
-
-/** Global Settings sent as a CC: Dry Kill. */
-export type GlobalParamId = {
-  [K in SettableParamId]: (typeof PARAMS)[K]['scope'] extends 'global' ? K : never;
-}[SettableParamId];
+  [K in ParamId]: (typeof PARAMS)[K]['scope'] extends 'performance' ? K : never;
+}[ParamId];
 
 const byCc = new Map<number, ParamDef>(Object.values(PARAMS).map((p) => [p.cc, p]));
 
@@ -613,17 +468,6 @@ export const CHANNEL_PARAMS = {
   L: { time: 'lTime', modify: 'lModify', toggle: 'lModeToggle', swap: 'lSwap', footswitch: 'lFootswitch', hold: 'lHold', alt: 'lAlt', eq: 'lEq', resonatorType: 'lResonatorType' },
   R: { time: 'rTime', modify: 'rModify', toggle: 'rModeToggle', swap: 'rSwap', footswitch: 'rFootswitch', hold: 'rHold', alt: 'rAlt', eq: 'rEq', resonatorType: 'rResonatorType' },
 } as const satisfies Record<'L' | 'R', Record<string, ParamId>>;
-
-/** What a pedal Random trigger affects: one Channel or both. */
-export type RandomTarget = 'L' | 'R' | 'both';
-
-/** The Random trigger for each target (CC 112–114). */
-export const RANDOM_PARAMS = { L: 'randomL', R: 'randomR', both: 'randomBoth' } as const satisfies Record<RandomTarget, ParamId>;
-
-/** The target a Random trigger param fires, or undefined for any other param. */
-export function randomTargetOf(id: string): RandomTarget | undefined {
-  return (Object.keys(RANDOM_PARAMS) as RandomTarget[]).find((t) => RANDOM_PARAMS[t] === id);
-}
 
 /** How the pedal reads an on/off control: 0 = off, ≥1 = on. */
 export function isOn(value: number): boolean {

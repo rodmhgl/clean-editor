@@ -58,17 +58,3 @@ test('each Channel’s Resonator Type sends its own CC and the Virtual Pedal sho
   await expect(pedal.getByLabel('Left Resonator Type')).toHaveText('Hybrid');
   await expect(pedal.getByLabel('Right Resonator Type')).toHaveText('Clipped');
 });
-
-test('the routing diagram shows Spill only in series', async ({ page }) => {
-  await page.goto('/');
-  const editor = page.getByRole('region', { name: 'Editor' });
-  const hidden = page.getByRole('region', { name: 'Hidden · Master' });
-  const diagram = editor.getByRole('img', { name: /^Routing:/ });
-
-  await expect(diagram).toHaveAccessibleName('Routing: L→R (series)');
-  await hidden.getByRole('slider', { name: 'Spill' }).press('ArrowUp');
-  await expect(diagram).toHaveAccessibleName('Routing: L→R (series), Spill on');
-
-  await editor.getByRole('group', { name: 'Routing' }).getByRole('radio', { name: 'L+R' }).check();
-  await expect(diagram).toHaveAccessibleName('Routing: L+R (parallel)');
-});

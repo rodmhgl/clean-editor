@@ -4,17 +4,15 @@ import {
   PARAMS,
   SAVE_TO_SLOT_CC,
   clampToParam,
-  randomTargetOf,
   type ParamDef,
   type PresetParamId,
-  type SettableParamId,
-  type TriggerParamId,
+  type ParamId,
 } from '../midi/map';
 import * as history from './history';
 import { routeIncoming } from './incoming';
 import { readMessage } from './pedalReading';
 import { EMPTY_SLOT_MAP, forgetSlot, recordStore, type SlotMap, type SlotOrigin } from './slotMap';
-import { INITIAL_SYNC_STATUS, NO_UNKNOWN_MODES, nextSync, type SyncEvent, type SyncState } from './sync';
+import { INITIAL_SYNC_STATUS, nextSyncStatus, type SyncEvent, type SyncStatus } from './sync';
 import {
   defaultGlobalSettings,
   defaultPerformanceState,
@@ -32,7 +30,7 @@ export type EditorState = {
   working: WorkingState;
   performance: PerformanceState;
   global: GlobalSettings;
-  sync: SyncState;
+  sync: SyncStatus;
   /** What the editor believes each Slot holds: what it last stored there. Never confirmed by the pedal. */
   slotMap: SlotMap;
   /** Undo/redo for Working State edits. */
@@ -41,9 +39,7 @@ export type EditorState = {
 
 export type EditorAction =
   /** Any param that holds a value; its scope picks the slice. Working State edits are undoable unless `undoable: false`. */
-  | { type: 'setParam'; id: SettableParamId; value: number; undoable?: boolean }
-  /** Tap, a pedal Random trigger or Factory Reset. */
-  | { type: 'trigger'; id: TriggerParamId }
+  | { type: 'setParam'; id: ParamId; value: number; undoable?: boolean }
   /** Starts a knob drag: every edit until `endGesture` undoes as one step. */
   | { type: 'beginGesture' }
   | { type: 'endGesture' }
@@ -63,7 +59,7 @@ export type EditorAction =
   | { type: 'forward'; bytes: MidiMessage }
   /**
    * A message from the MIDI input, routed by MIDI channel: on the pedal's it is forwarded (Pass-through); on any other
-   * it is ignored and never forwarded. MIDI clock always passes.
+   * it is ignored and never forwarded.
    */
   | { type: 'receive'; bytes: MidiMessage }
   /** The MIDI channel the editor sends on. Sends nothing. */
@@ -82,7 +78,7 @@ export function initialEditorState(): EditorState {
     working: defaultWorkingState(),
     performance: defaultPerformanceState(),
     global: defaultGlobalSettings(),
-    sync: { status: INITIAL_SYNC_STATUS, unknownModes: NO_UNKNOWN_MODES },
+    sync: INITIAL_SYNC_STATUS,
     slotMap: EMPTY_SLOT_MAP,
     history: history.EMPTY_HISTORY,
   };
@@ -98,10 +94,6 @@ export function dispatch(state: EditorState, action: EditorAction): CoreResult {
       const param = PARAMS[action.id];
       const next = setParam(state, action.id, action.value, action.undoable ?? true);
       return { state: next, messages: [cc(param, valueOf(next, action.id))] };
-    }
-    case 'trigger': {
-      const param = PARAMS[action.id];
-      return { state: fire(state, action.id), messages: [cc(param, param.default)] };
     }
     case 'beginGesture':
       return { state: { ...state, history: history.beginGesture(state.history) }, messages: [] };
@@ -170,8 +162,6 @@ function follow(state: EditorState, bytes: MidiMessage): EditorState {
   switch (reading.kind) {
     case 'param':
       return setParam(state, reading.id, reading.value, false);
-    case 'trigger':
-      return fire(state, reading.id);
     case 'recall':
       return recall(state, reading.slot);
     case 'live':
@@ -179,7 +169,6 @@ function follow(state: EditorState, bytes: MidiMessage): EditorState {
     case 'store':
       // The editor can't be sure what the pedal held, so it no longer knows what the Slot does.
       return { ...state, slotMap: forgetSlot(state.slotMap, reading.slot) };
-    case 'clock':
     case 'ignored':
     case 'unmapped':
     case 'noSuchSlot':
@@ -188,7 +177,7 @@ function follow(state: EditorState, bytes: MidiMessage): EditorState {
   }
 }
 
-function setParam(state: EditorState, id: SettableParamId, value: number, undoable: boolean): EditorState {
+function setParam(state: EditorState, id: ParamId, value: number, undoable: boolean): EditorState {
   const param: ParamDef = PARAMS[id];
   const v = clampToParam(param, value);
   switch (param.scope) {
@@ -200,28 +189,16 @@ function setParam(state: EditorState, id: SettableParamId, value: number, undoab
     }
     case 'performance':
       return { ...state, performance: { ...state.performance, [id]: v } };
-    case 'global':
-      return { ...state, global: { ...state.global, [id]: v } };
   }
 }
 
 /** The value the editor holds for a param, from whichever slice its scope picks. */
-export function valueOf(state: EditorState, id: SettableParamId): number {
+export function valueOf(state: EditorState, id: ParamId): number {
   const slices: Record<ParamDef['scope'], Record<string, number>> = {
     preset: state.working,
     performance: state.performance,
-    global: state.global,
   };
   return slices[PARAMS[id].scope][id]!;
-}
-
-function fire(state: EditorState, id: TriggerParamId): EditorState {
-  const random = randomTargetOf(id);
-  // The pedal picks a Mode the editor can't see.
-  if (random) return sync(state, { random });
-  // The pedal has erased every Slot.
-  if (id === PARAMS.factoryReset.id) return sync({ ...state, slotMap: EMPTY_SLOT_MAP }, 'factoryReset');
-  return state;
 }
 
 /**
@@ -240,7 +217,7 @@ function live(state: EditorState): EditorState {
 }
 
 function sync(state: EditorState, event: SyncEvent): EditorState {
-  return { ...state, sync: nextSync(state.sync, event) };
+  return { ...state, sync: nextSyncStatus(state.sync, event) };
 }
 
 function withMidiChannel(state: EditorState, midiChannel: number): EditorState {
@@ -253,7 +230,7 @@ export function encodeParam(state: EditorState, id: PresetParamId): MidiMessage 
 }
 
 /** Send All goes group by group in this order (SPEC.md §5.1). */
-const SEND_ALL_GROUPS: ParamDef['group'][] = ['dipRamp', 'dipCustom', 'toggle', 'hidden', 'knob', 'footswitch', 'tempo'];
+const SEND_ALL_GROUPS: ParamDef['group'][] = ['dipRamp', 'dipCustom', 'toggle', 'hidden', 'knob', 'footswitch'];
 
 /** Every Working State control in the order Send All transmits it. */
 export function sendAllOrder(): PresetParamId[] {

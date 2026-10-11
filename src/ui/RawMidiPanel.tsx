@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { controlChange, programChange } from '../midi/encode';
 import { useEditorStore } from '../store/editorStore';
 
-/** CC 56 wipes every Slot; the panel refuses it unless explicitly allowed. */
+/** CC 56 is Factory Reset, which may wipe every Slot (hardware check #2); the panel refuses it unless explicitly allowed. */
 const FACTORY_RESET_CC = 56;
 
 function byteInput(value: string, onChange: (v: string) => void, label: string) {
@@ -43,7 +43,7 @@ export function RawMidiPanel() {
         {Number(cc) === FACTORY_RESET_CC && (
           <label className="raw-midi-danger">
             <input type="checkbox" checked={allowReset} onChange={(e) => setAllowReset(e.target.checked)} />
-            CC 56 is Factory Reset and erases every Slot. Allow it.
+            CC 56 is Factory Reset and may erase every Slot. Allow it.
           </label>
         )}
       </form>

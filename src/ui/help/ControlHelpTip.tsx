@@ -102,7 +102,7 @@ export function ControlHelpTip() {
         <span className="control-help-name">{help.name}</span>
         <span className="control-help-cc">CC {help.cc}</span>
       </div>
-      <div className="control-help-value">{help.value === null ? help.meaning : `${help.value} · ${help.meaning}`}</div>
+      <div className="control-help-value">{help.value} · {help.meaning}</div>
       <p className="control-help-description">{help.description}</p>
     </div>
   );
