@@ -7,16 +7,13 @@ import { Footswitch } from '../Footswitch';
 import { Knob } from '../Knob';
 import { Toggle3 } from '../Toggle3';
 import { FOOTSWITCH_KEYS } from '../useShortcuts';
+import { PEDAL_GRID } from './pedalGrid';
 
 type Props = { state: WorkingState; setParam(id: PresetParamId, value: number): void };
 
-/** The knobs as they sit on the pedal, top row first. */
-const KNOB_ROWS = [
-  ['dynamics', 'sensitivity', 'wet'],
-  ['attack', 'eq', 'dry'],
-] as const;
-
-const TOGGLES = ['release', 'mode', 'physics'] as const;
+/** As they sit on the pedal: two rows of knobs, then the toggles. */
+const [KNOB_TOP, KNOB_MIDDLE, TOGGLES] = PEDAL_GRID;
+const KNOB_ROWS = [KNOB_TOP, KNOB_MIDDLE];
 
 /** The physical preset toggle, left to right: Slot 2, Live, Slot 1 (SPEC.md §3.7). */
 const PRESET_TOGGLE = [2, 'live', 1] as const;
