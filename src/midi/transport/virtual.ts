@@ -3,7 +3,7 @@ import { isToggleSlot } from '../../model/slots';
 import { defaultPedalState, defaultWorkingState, type PedalState, type WorkingState } from '../../model/state';
 import { decode } from '../decode';
 import type { MidiMessage } from '../encode';
-import { DEFAULT_MIDI_CHANNEL, PARAMS, settingLabel, type ParamDef, type PresetParamId } from '../map';
+import { DEFAULT_MIDI_CHANNEL, PARAMS, isOn, settingLabel, type ParamDef, type PresetParamId } from '../map';
 import type { MidiPort, MidiTransport } from './types';
 
 export const VIRTUAL_PEDAL_PORT: MidiPort = { id: 'virtual-pedal', name: 'Virtual Pedal' };
@@ -23,6 +23,37 @@ export interface VirtualPedal extends MidiTransport {
 function settingNote(param: ParamDef, value: number): string {
   const setting = settingLabel(param, value);
   return setting ? ` → ${setting}` : '';
+}
+
+const TARGET_DIPS = [PARAMS.dynamicsTarget, PARAMS.attackTarget, PARAMS.eqTarget, PARAMS.dryTarget, PARAMS.wetTarget];
+const rampingEngaged = (state: PedalState) => TARGET_DIPS.some((p) => isOn(state[p.id]));
+const turnedOn = (param: ParamDef) => (before: PedalState, after: PedalState) =>
+  !isOn(before[param.id as PresetParamId]) && isOn(after[param.id as PresetParamId]);
+
+/**
+ * What a message did beyond setting its control, noted when it starts to apply (SPEC.md §5.3). `unverified` names
+ * the hardware check that must confirm it; until then the note says so.
+ */
+const NOTES: { applies(before: PedalState, after: PedalState): boolean; text: string; unverified?: number }[] = [
+  {
+    applies: (before, after) => !rampingEngaged(before) && rampingEngaged(after),
+    text: 'Ramping engaged: SENSITIVITY knob now sets ramp speed',
+  },
+  { applies: turnedOn(PARAMS.dusty), text: 'Dusty: limiter is now an overdrive' },
+  { applies: turnedOn(PARAMS.sidechain), text: 'Sidechain: following the external input' },
+  { applies: turnedOn(PARAMS.swellAux), text: 'Swell Aux: AUX now triggers manual swells' },
+  {
+    applies: (before, after) => before.shiftyResponse !== after.shiftyResponse && settingLabel(PARAMS.mode, after.mode) !== 'Shifty',
+    text: 'Shifty Response has no effect outside the Shifty EQ mode',
+    unverified: 3,
+  },
+];
+
+/** The notes a change of state earns, e.g. " · Dusty: limiter is now an overdrive"; nothing if none apply. */
+function logNotes(before: PedalState, after: PedalState): string {
+  return NOTES.filter((n) => n.applies(before, after))
+    .map((n) => ` · ${n.text}${n.unverified ? ' (unverified)' : ''}`)
+    .join('');
 }
 
 const PRESET_PARAM_IDS = Object.keys(defaultWorkingState()) as PresetParamId[];
@@ -87,7 +118,7 @@ export function createVirtualPedal(midiChannel = DEFAULT_MIDI_CHANNEL): VirtualP
         case 'param': {
           const param: ParamDef = PARAMS[reading.id];
           state = { ...state, [reading.id]: reading.value };
-          text = `${what} → ${param.label}${settingNote(param, reading.value)}`;
+          text = `${what} → ${param.label}${settingNote(param, reading.value)}${logNotes(snapshot.state, state)}`;
           break;
         }
         case 'unmapped':
