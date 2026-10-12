@@ -38,9 +38,9 @@ test.describe('without folder access', () => {
     await expect(drawer.getByRole('button', { name: 'Choose folder…' })).toHaveCount(0);
     await expect(drawer.getByRole('status', { name: 'Back up your Library' })).toHaveCount(0);
 
-    await editor.getByRole('slider', { name: 'L Modify' }).press('PageUp');
+    await editor.getByRole('slider', { name: 'EQ', exact: true }).press('PageUp');
     await saveAs(page, 'Shimmer Tape');
-    await expect(presets.getByLabel('Effects')).toHaveText(['1B Useful Ambience → No effect']);
+    await expect(presets.getByRole('button', { name: /^Recall/ })).toHaveText(['Shimmer Tape']);
 
     // A Library only this browser holds asks to be backed up; "Later" puts it off.
     const reminder = drawer.getByRole('status', { name: 'Back up your Library' });
@@ -62,9 +62,7 @@ test.describe('without folder access', () => {
     await expect(drawer.getByRole('status', { name: 'Import' })).toContainText('0 added · 1 already in the Library');
 
     await drawer.getByRole('button', { name: 'Recall Shimmer Tape' }).click();
-    await expect(page.getByRole('region', { name: 'Virtual Pedal' }).getByLabel('Left Channel')).toContainText(
-      '1B Useful Ambience',
-    );
+    await expect(page.getByRole('region', { name: 'Virtual Pedal' }).getByLabel('EQ', { exact: true })).toHaveText('74');
   });
 });
 
@@ -85,16 +83,12 @@ test.describe('with a Library folder', () => {
     const names = presets.getByRole('button', { name: /^Recall/ });
     await drawer.getByRole('button', { name: 'Choose folder…' }).click();
 
-    await editor.getByRole('slider', { name: 'L Modify' }).press('PageUp');
+    await editor.getByRole('slider', { name: 'EQ', exact: true }).press('PageUp');
     await saveAs(page, 'Ambience');
     await drawer.getByRole('button', { name: 'New' }).click();
-    await editor.getByRole('slider', { name: 'R Modify' }).press('PageDown');
+    await editor.getByRole('slider', { name: 'Dry' }).press('PageDown');
     await saveAs(page, 'Echo');
-    await expect(presets.getByLabel('Effects')).toHaveText(['1B Useful Ambience → No effect', 'No effect → 4A Tape Echo']);
-
-    await drawer.getByLabel('Filter by Effect').selectOption('4A');
-    await expect(names).toHaveText(['Echo']);
-    await drawer.getByLabel('Filter by Effect').selectOption('');
+    await expect(names).toHaveText(['Ambience', 'Echo']);
 
     const download = page.waitForEvent('download');
     await drawer.getByRole('button', { name: 'Export Bundle' }).click();
@@ -116,7 +110,7 @@ test.describe('with a Library folder', () => {
     // Echo changed since the export: importing again skips Ambience and asks about Echo.
     const workingState = page.getByRole('banner', { name: 'Connection' }).getByLabel('Working State');
     await drawer.getByRole('button', { name: 'Recall Echo' }).click();
-    await editor.getByRole('slider', { name: 'Mix' }).press('PageUp');
+    await editor.getByRole('slider', { name: 'EQ', exact: true }).press('PageUp');
     await expect(workingState).toHaveText('Echo •');
     await drawer.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(workingState).toHaveText('Echo');

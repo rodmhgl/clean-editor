@@ -26,16 +26,15 @@ test('the MIDI Monitor shows outgoing messages newest first, one row per repeate
   await expect(drawer.getByText('Move a control to see outgoing messages.')).toBeVisible();
 
   const editor = page.getByRole('region', { name: 'Editor' });
-  const mix = editor.getByRole('slider', { name: 'Mix' });
-  await mix.press('ArrowUp');
-  await mix.press('ArrowUp');
-  // The drawer slides over the centre and Right Channel; the Left Channel stays in reach.
-  await editor.getByRole('group', { name: 'L Mode toggle' }).getByRole('radio', { name: /^Position 2 ·/ }).check();
+  const sensitivity = editor.getByRole('slider', { name: 'Sensitivity' });
+  await sensitivity.press('ArrowUp');
+  await sensitivity.press('ArrowUp');
+  await editor.getByRole('group', { name: 'Release' }).getByRole('radio', { name: 'Fast' }).check();
 
   const rows = drawer.getByRole('log', { name: 'Outgoing MIDI' }).getByRole('listitem');
   await expect(rows).toHaveCount(2);
-  await expect(rows.nth(0)).toContainText(/CC\s*21\s*2\s*L Mode toggle · Position 2/);
-  await expect(rows.nth(1)).toContainText(/CC\s*15\s*66\s*Mix/);
+  await expect(rows.nth(0)).toContainText(/CC\s*21\s*1\s*Release · Fast/);
+  await expect(rows.nth(1)).toContainText(/CC\s*15\s*79\s*Sensitivity/);
 
   await drawer.getByRole('button', { name: 'Clear' }).click();
   await expect(drawer.getByText('Move a control to see outgoing messages.')).toBeVisible();
@@ -47,16 +46,16 @@ test('the Parameters table edits values and ramp target dips', async ({ page }) 
   const drawer = page.getByRole('complementary', { name: 'Data' });
   const log = page.getByRole('region', { name: 'Virtual Pedal' }).getByRole('log');
 
-  await drawer.getByRole('slider', { name: 'Glue' }).press('PageUp');
-  await expect(log.getByRole('listitem').last()).toHaveText('CC 28 = 10 → Glue');
-  await expect(page.getByRole('region', { name: 'Hidden · Master' }).getByRole('slider', { name: 'Glue' })).toHaveAttribute(
+  await drawer.getByRole('slider', { name: 'Envelope Balance' }).press('PageUp');
+  await expect(log.getByRole('listitem').last()).toHaveText('CC 28 = 23 → Envelope Balance');
+  await expect(page.getByRole('region', { name: 'Hidden Options' }).getByRole('slider', { name: 'Envelope Balance' })).toHaveAttribute(
     'aria-valuenow',
-    '10',
+    '23',
   );
 
-  await drawer.getByRole('checkbox', { name: 'L Modify target' }).check();
-  await expect(log.getByRole('listitem').last()).toHaveText('CC 62 = 127 → L Modify target');
-  await expect(page.getByRole('region', { name: 'Dip switches' }).getByRole('switch', { name: 'L Modify target' })).toHaveAttribute(
+  await drawer.getByRole('checkbox', { name: 'Attack target' }).check();
+  await expect(log.getByRole('listitem').last()).toHaveText('CC 62 = 127 → Attack target → On');
+  await expect(page.getByRole('region', { name: 'Dip switches' }).getByRole('switch', { name: 'Attack target' })).toHaveAttribute(
     'aria-checked',
     'true',
   );
@@ -104,5 +103,5 @@ test('dips send their CCs', async ({ page }) => {
   await expect(sweep).toContainText('Sweep B');
   await sweep.click();
   await expect(sweep).toContainText('Sweep T');
-  await expect(log.getByRole('listitem').last()).toHaveText('CC 67 = 127 → Sweep');
+  await expect(log.getByRole('listitem').last()).toHaveText('CC 67 = 127 → Sweep → T');
 });

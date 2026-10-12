@@ -1,6 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { effectSummary, usesEffect } from '../../model/derive';
-import { EFFECTS, type EffectId } from '../../model/effects';
 import { MAX_NAME_LENGTH } from '../../model/schema';
 import {
   MODIFIED_HELP,
@@ -50,9 +48,7 @@ export function LibraryTab() {
   const reachable = libraryReachable({ folderName, remembered });
   const [editing, setEditing] = useState<Editing>(null);
   const [error, setError] = useState<string | null>(null);
-  const [effectFilter, setEffectFilter] = useState<EffectId | ''>('');
   const importInput = useRef<HTMLInputElement>(null);
-  const shown = effectFilter ? presets.filter((p) => usesEffect(p.preset.params, effectFilter)) : presets;
 
   /** Runs a file action, showing what went wrong instead of failing silently. Resolves whether it worked. */
   const runFileAction = async (action: () => Promise<unknown>) => {
@@ -205,18 +201,6 @@ export function LibraryTab() {
           >
             Export Bundle
           </button>
-          <select
-            aria-label="Filter by Effect"
-            value={effectFilter}
-            onChange={(e) => setEffectFilter(e.target.value as EffectId | '')}
-          >
-            <option value="">All Effects</option>
-            {Object.values(EFFECTS).map((effect) => (
-              <option key={effect.id} value={effect.id}>
-                {effect.id} {effect.name}
-              </option>
-            ))}
-          </select>
         </div>
       )}
 
@@ -246,8 +230,7 @@ export function LibraryTab() {
           {presets.length === 0 && (
             <li className="preset-empty">No Presets in {storage === 'browser' ? 'this Library' : 'this folder'} yet.</li>
           )}
-          {presets.length > 0 && shown.length === 0 && <li className="preset-empty">No Presets use this Effect.</li>}
-          {shown.map((entry) => (
+          {presets.map((entry) => (
             <PresetRow
               key={entry.preset.id}
               entry={entry}
@@ -312,9 +295,6 @@ function PresetRow(props: {
         >
           {preset.name}
         </button>
-        <div className="preset-summary" aria-label="Effects">
-          {effectSummary(preset.params)}
-        </div>
         {preset.notes && <div className="preset-notes">{preset.notes}</div>}
         <div className="preset-dates">
           Created {formatDate(preset.createdAt)} · Modified {formatDate(preset.modifiedAt)}

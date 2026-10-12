@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { decode } from '../midi/decode';
 import type { MidiMessage } from '../midi/encode';
-import { paramByCc, type ParamId } from '../midi/map';
+import { isOn, paramByCc, type ParamId } from '../midi/map';
 import { createThrottle } from '../midi/throttle';
 import { VIRTUAL_PEDAL_PORT, createVirtualPedal, type VirtualPedal } from '../midi/transport/virtual';
 import type { MidiPort } from '../midi/transport/types';
@@ -13,7 +13,7 @@ import type { WorkingState } from '../model/state';
 import { logSent, type SentMessage } from './monitor';
 import { DEFAULT_SETTINGS, type Session } from './session';
 
-/** How long the Test button holds the R Footswitch on, so the LED change is visible. */
+/** How long the Test button holds Bypass the other way, so the LED change is visible. */
 const TEST_HOLD_MS = 600;
 
 /** Continuous controls send at most one message per this many ms each (SPEC.md §5.11). */
@@ -315,9 +315,10 @@ export function createEditorStore(virtualPedal: VirtualPedal, deps: EditorDeps =
       },
       async test() {
         const { setParam } = get();
-        setParam('rFootswitch', 127, { undoable: false });
+        const bypass = get().editor.working.bypass;
+        setParam('bypass', isOn(bypass) ? 0 : 127, { undoable: false });
         await sleep(TEST_HOLD_MS);
-        setParam('rFootswitch', 0, { undoable: false });
+        setParam('bypass', bypass, { undoable: false });
       },
       connectWebMidi() {
         webMidiRequest ??= requestAndListen();

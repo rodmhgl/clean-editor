@@ -4,31 +4,32 @@ import { DipSwitch } from '../DipSwitch';
 import { CcNumber } from '../CcNumber';
 
 /** The labels printed beside each dip. */
+/** The labels printed beside each dip. */
 const SHORT: Partial<Record<PresetParamId, string>> = {
-  lTimeTarget: 'L Time',
-  lModifyTarget: 'L Mod',
-  blendTarget: 'Blend',
-  rModifyTarget: 'R Mod',
-  rTimeTarget: 'R Time',
+  dynamicsTarget: 'Dyn',
+  attackTarget: 'Attack',
+  eqTarget: 'EQ',
+  dryTarget: 'Dry',
+  wetTarget: 'Wet',
   bounce: 'Bounce',
   sweep: 'Sweep',
   polarity: 'Pol',
   miso: 'Miso',
-  spreadDip: 'Spread',
+  spread: 'Spread',
   latch: 'Latch',
-  lSwap: 'L Swap',
-  rSwap: 'R Swap',
-  unsync: 'Unsync',
-  trails: 'Trails',
-  bank: 'Bank',
+  sidechain: 'Side',
+  noiseGate: 'Gate',
+  motion: 'Motion',
+  swellAux: 'Swell Aux',
+  dusty: 'Dusty',
 };
 
 const BANKS: { group: ParamDef['group']; title: string }[] = [
-  { group: 'dipRamp', title: 'Ramp / Expression targets' },
-  { group: 'dipCustom', title: 'Customize' },
+  { group: 'dipLeft', title: 'Ramp / Expression targets' },
+  { group: 'dipRight', title: 'Customize' },
 ];
 
-/** Both dip banks, left to right as on the pedal (SPEC.md §3.5, §4.5). */
+/** Both dip banks, left to right as on the pedal (SPEC.md §3.6, §4.5). */
 export function DipPanel({ state, setParam }: { state: WorkingState; setParam(id: PresetParamId, value: number): void }) {
   return (
     <section className="card dip-card" aria-label="Dip switches">

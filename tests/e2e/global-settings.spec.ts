@@ -18,7 +18,7 @@ test('the MIDI channel wizard sets the pedal and the editor to the chosen MIDI c
 
   await expect(page.getByRole('banner').getByLabel('MIDI channel')).toHaveValue('5');
   await expect(global.getByLabel('MIDI channel')).toHaveText('CH 05');
-  await page.getByRole('region', { name: 'Editor' }).getByRole('slider', { name: 'Mix' }).focus();
+  await page.getByRole('region', { name: 'Editor' }).getByRole('slider', { name: 'Sensitivity' }).focus();
   await page.keyboard.press('ArrowUp');
-  await expect(log.getByRole('listitem').last()).toHaveText(/^CC 15 = \d+ → Mix$/);
+  await expect(log.getByRole('listitem').last()).toHaveText(/^CC 15 = \d+ → Sensitivity$/);
 });

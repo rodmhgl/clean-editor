@@ -13,35 +13,34 @@ test('Send All reproduces the Working State on the Virtual Pedal and makes it In
 
   // The Virtual Pedal listens on MIDI channel 2, so edits on 5 leave it behind the editor.
   await connection.getByLabel('MIDI channel').selectOption('5');
-  await page.getByRole('region', { name: 'Dip switches' }).getByRole('switch', { name: 'L Swap' }).click();
-  await editor.getByRole('group', { name: 'Routing' }).getByRole('radio', { name: 'L+R' }).check();
-  await editor.getByRole('button', { name: 'L Footswitch' }).click();
-  await editor.getByRole('slider', { name: 'Mix' }).press('ArrowUp');
-  await editor.getByRole('slider', { name: 'Blend' }).press('ArrowDown');
-  await editor.getByRole('group', { name: 'R Mode toggle' }).getByRole('radio', { name: /^Position 2 ·/ }).check();
-  for (let i = 0; i < 10; i++) await editor.getByRole('slider', { name: 'R Modify' }).press('ArrowUp');
+  await page.getByRole('region', { name: 'Dip switches' }).getByRole('switch', { name: 'Dusty' }).click();
+  await editor.getByRole('group', { name: 'Mode' }).getByRole('radio', { name: 'Shifty' }).check();
+  await editor.getByRole('button', { name: 'Swell' }).click();
+  await editor.getByRole('slider', { name: 'Sensitivity' }).press('ArrowUp');
+  await editor.getByRole('slider', { name: 'EQ', exact: true }).press('ArrowDown');
+  await editor.getByRole('group', { name: 'Envelope Type' }).getByRole('radio', { name: 'Adaptive' }).check();
   await expect(syncStatus).toHaveText('Possibly Stale');
   await connection.getByLabel('MIDI channel').selectOption('2');
 
-  await expect(pedal.getByLabel('Mix')).toHaveText('64');
-  await expect(pedal.getByLabel('Left LED')).toHaveText('Off');
+  await expect(pedal.getByLabel('Sensitivity')).toHaveText('77');
+  await expect(pedal.getByLabel('Swell LED')).toHaveText('Off');
 
   await connection.getByRole('button', { name: 'Send All' }).click();
 
   await expect(syncStatus).toHaveText('In Sync');
-  await expect(log.getByRole('listitem').last()).toHaveText('CC 103 = 127 → L Footswitch → on');
-  await expect(log.getByText('CC 31 = 2 → L Resonator Type → Clean')).toBeVisible();
-  await expect(log.getByText('CC 33 = 2 → R Resonator Type → Clean')).toBeVisible();
-  await expect(pedal.getByLabel('Mix')).toHaveText('65');
-  await expect(pedal.getByLabel('Routing')).toHaveText('L+R');
-  await expect(pedal.getByLabel('Left LED')).toHaveText('On');
-  await expect(pedal.getByLabel('Blend')).toHaveText('63');
-  for (const [name, heading] of [['Left Channel', /^LEFT ·/], ['Right Channel', /^RIGHT ·/]] as const) {
-    await expect(pedal.getByLabel(name)).toHaveText((await editor.getByRole('heading', { name: heading }).textContent())!);
-  }
+  // Footswitches go last, and Performance Controls are never sent.
+  await expect(log.getByRole('listitem').last()).toHaveText('CC 103 = 127 → Swell → On');
+  await expect(log.getByText('CC 31 = 3 → Envelope Type → Adaptive')).toBeVisible();
+  await expect(log.getByText(/→ (Dynamics Max|Ramping|Expression)/)).toHaveCount(0);
+  await expect(pedal.getByLabel('Sensitivity')).toHaveText('78');
+  await expect(pedal.getByLabel('EQ', { exact: true })).toHaveText('63');
+  await expect(pedal.getByLabel('Mode')).toHaveText('Shifty');
+  await expect(pedal.getByLabel('Swell LED')).toHaveText('On');
+  await expect(pedal.getByLabel('Bypass LED')).toHaveText('On');
+  await expect(pedal.getByLabel('Dips on')).toHaveText('Dusty');
 
   // A single edit keeps the status it found.
-  await editor.getByRole('slider', { name: 'Blend' }).press('ArrowUp');
-  await expect(log.getByRole('listitem').last()).toHaveText('CC 18 = 64 → Blend');
+  await editor.getByRole('slider', { name: 'EQ', exact: true }).press('ArrowUp');
+  await expect(log.getByRole('listitem').last()).toHaveText('CC 18 = 64 → EQ');
   await expect(syncStatus).toHaveText('In Sync');
 });

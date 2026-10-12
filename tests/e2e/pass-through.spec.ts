@@ -20,14 +20,14 @@ test('a simulated MIDI input automates the pedal on its MIDI channel, with the s
   await page.getByLabel('MIDI input').selectOption({ label: 'Test DAW' });
 
   await play(page, [0xb1, 15, 100]);
-  await expect(log.getByRole('listitem').last()).toHaveText('CC 15 = 100 → Mix');
-  await expect(editor.getByRole('slider', { name: 'Mix' })).toHaveAttribute('aria-valuenow', '100');
+  await expect(log.getByRole('listitem').last()).toHaveText('CC 15 = 100 → Sensitivity');
+  await expect(editor.getByRole('slider', { name: 'Sensitivity' })).toHaveAttribute('aria-valuenow', '100');
 
   // Another MIDI channel, and MIDI clock, are ignored: nothing reaches the pedal.
   await play(page, [0xb4, 15, 3]);
   await play(page, [0xf8]);
   await play(page, [0xc1, 9]);
-  await expect(log.getByRole('listitem').nth(-2)).toHaveText('CC 15 = 100 → Mix');
+  await expect(log.getByRole('listitem').nth(-2)).toHaveText('CC 15 = 100 → Sensitivity');
   await expect(log.getByRole('listitem').last()).toHaveText('PC 9 → recall Slot 9 → empty, nothing changes');
   await expect(page.getByLabel('Sync Status')).toHaveText('Unknown');
 });
@@ -43,6 +43,6 @@ test('nothing passes through until an input is selected', async ({ page }) => {
   await page.getByLabel('MIDI input').selectOption({ label: 'Test DAW' });
   await play(page, [0xb1, 15, 101]);
 
-  await expect(log.getByRole('listitem').last()).toHaveText('CC 15 = 101 → Mix');
+  await expect(log.getByRole('listitem').last()).toHaveText('CC 15 = 101 → Sensitivity');
   await expect(log.getByRole('listitem')).toHaveCount(before + 1);
 });

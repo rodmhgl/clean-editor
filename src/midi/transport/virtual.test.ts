@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { dispatch, initialEditorState } from '../../model/core';
+import { PARAMS, type ParamDef, type ParamId } from '../map';
 import { VIRTUAL_PEDAL_PORT, createVirtualPedal } from './virtual';
 
 describe('Virtual Pedal transport', () => {
@@ -10,22 +11,22 @@ describe('Virtual Pedal transport', () => {
     expect(pedal.listInputs()).toEqual([]);
   });
 
-  it('decodes a Mix CC into its simulated state and message log', () => {
+  it('decodes a Sensitivity CC into its simulated state and message log', () => {
     const pedal = createVirtualPedal();
 
     pedal.send([0xb1, 0x0f, 0x64]);
 
-    expect(pedal.getSnapshot().state.mix).toBe(100);
-    expect(pedal.getSnapshot().log.map((e) => e.text)).toEqual(['CC 15 = 100 → Mix']);
+    expect(pedal.getSnapshot().state.sensitivity).toBe(100);
+    expect(pedal.getSnapshot().log.map((e) => e.text)).toEqual(['CC 15 = 100 → Sensitivity']);
   });
 
   it('follows the domain core end to end', () => {
     const pedal = createVirtualPedal();
-    const { messages } = dispatch(initialEditorState(), { type: 'setParam', id: 'mix', value: 12 });
+    const { messages } = dispatch(initialEditorState(), { type: 'setParam', id: 'sensitivity', value: 12 });
 
     messages.forEach((m) => pedal.send(m));
 
-    expect(pedal.getSnapshot().state.mix).toBe(12);
+    expect(pedal.getSnapshot().state.sensitivity).toBe(12);
   });
 
   it('logs MIDI clock as unknown: the pedal doesn’t follow it', () => {
@@ -52,57 +53,74 @@ describe('Virtual Pedal transport', () => {
 
     pedal.send([0xb0, 0x0f, 0x01]);
 
-    expect(pedal.getSnapshot().state.mix).toBe(64);
+    expect(pedal.getSnapshot().state.sensitivity).toBe(77);
     expect(pedal.getSnapshot().log.map((e) => e.text)).toEqual([
       'CC 15 = 1 on MIDI channel 1 → ignored (pedal listens on MIDI channel 2)',
     ]);
   });
 });
 
-describe('Virtual Pedal: Channel Effects', () => {
-  it('logs the derived Effect and amount for Modify', () => {
+describe('Virtual Pedal: Clean controls', () => {
+  it('names the position a toggle is now in', () => {
     const pedal = createVirtualPedal();
 
-    pedal.send([0xb1, 21, 2]);
-    pedal.send([0xb1, 17, 90]);
-    pedal.send([0xb1, 19, 64]);
+    pedal.send([0xb1, 22, 1]);
+    pedal.send([0xb1, 21, 127]);
+    pedal.send([0xb1, 31, 2]);
+    pedal.send([0xb1, 33, 0]);
+
+    expect(pedal.getSnapshot().state).toMatchObject({ mode: 1, release: 3, envelopeType: 2, spreadRouting: 1 });
+    expect(pedal.getSnapshot().log.map((e) => e.text)).toEqual([
+      'CC 22 = 1 → Mode → Shifty',
+      'CC 21 = 127 → Release → Slow',
+      'CC 31 = 2 → Envelope Type → Combo',
+      'CC 33 = 0 → Spread Routing → EQ',
+    ]);
+  });
+
+  it('decodes the footswitches, dips and Shifty Response as off (0) or on (≥1)', () => {
+    const pedal = createVirtualPedal();
+
+    pedal.send([0xb1, 102, 0]);
+    pedal.send([0xb1, 103, 1]);
+    pedal.send([0xb1, 78, 64]);
+    pedal.send([0xb1, 67, 1]);
+    pedal.send([0xb1, 32, 2]);
+    pedal.send([0xb1, 106, 127]);
+
+    expect(pedal.getSnapshot().state).toMatchObject({ bypass: 0, swell: 127, dusty: 127, sweep: 127, shiftyResponse: 3, dynamicsMax: 127 });
+    expect(pedal.getSnapshot().log.map((e) => e.text)).toEqual([
+      'CC 102 = 0 → Bypass → Off',
+      'CC 103 = 1 → Swell → On',
+      'CC 78 = 64 → Dusty → On',
+      'CC 67 = 1 → Sweep → T',
+      'CC 32 = 2 → Shifty Response → Envelope',
+      'CC 106 = 127 → Dynamics Max → On',
+    ]);
+  });
+
+  it('decodes every param in the MIDI map into its own state', () => {
+    for (const param of Object.values(PARAMS) as ParamDef[]) {
+      const pedal = createVirtualPedal();
+      const value = param.values?.at(-1)?.value ?? 100;
+
+      pedal.send([0xb1, param.cc, value]);
+
+      expect(pedal.getSnapshot().state[param.id as ParamId], param.id).toBe(value);
+      expect(pedal.getSnapshot().log[0]?.text).toMatch(new RegExp(`^CC ${param.cc} = ${value} → ${param.label}`));
+    }
+  });
+
+  it('logs the Alt Menu and the alternate Swell CC as not in the MIDI map', () => {
+    const pedal = createVirtualPedal();
+
+    pedal.send([0xb1, 104, 127]);
+    pedal.send([0xb1, 105, 127]);
 
     expect(pedal.getSnapshot().log.map((e) => e.text)).toEqual([
-      'CC 21 = 2 → L Mode toggle → Mode 2',
-      'CC 17 = 90 → L Modify → 2B, 36%',
-      'CC 19 = 64 → R Modify → No effect',
+      'CC 104 = 127 → (not in MIDI map)',
+      'CC 105 = 127 → (not in MIDI map)',
     ]);
-  });
-
-  it('decodes Routing, Blend, footswitches and Hold, logging what each now does', () => {
-    const pedal = createVirtualPedal();
-
-    pedal.send([0xb1, 22, 2]);
-    pedal.send([0xb1, 18, 30]);
-    pedal.send([0xb1, 103, 127]);
-    pedal.send([0xb1, 102, 1]);
-    pedal.send([0xb1, 105, 127]);
-    pedal.send([0xb1, 106, 0]);
-
-    const { state, log } = pedal.getSnapshot();
-    expect(state).toMatchObject({ routing: 2, blend: 30, lFootswitch: 127, rFootswitch: 127, lHold: 127, rHold: 0 });
-    expect(log.map((e) => e.text)).toEqual([
-      'CC 22 = 2 → Routing → L+R',
-      'CC 18 = 30 → Blend',
-      'CC 103 = 127 → L Footswitch → on',
-      'CC 102 = 1 → R Footswitch → on',
-      'CC 105 = 127 → L Hold → Hold on',
-      'CC 106 = 0 → R Hold → Hold off',
-    ]);
-  });
-
-  it('names Hold after the Channel’s Effect', () => {
-    const pedal = createVirtualPedal();
-
-    pedal.send([0xb1, 17, 20]);
-    pedal.send([0xb1, 105, 127]);
-
-    expect(pedal.getSnapshot().log.at(-1)?.text).toBe('CC 105 = 127 → L Hold → Freeze on');
   });
 
   it('logs Program Changes as Live or a Slot recall, and ignores other MIDI channels', () => {
@@ -134,7 +152,7 @@ describe('Virtual Pedal: Slots', () => {
     pedal.send([0xc1, 9]);
 
     // Expression is a Performance Control, so a Slot neither saves nor restores it.
-    expect(pedal.getSnapshot().state).toMatchObject({ mix: 100, expression: 0 });
+    expect(pedal.getSnapshot().state).toMatchObject({ sensitivity: 100, expression: 0 });
     const log = pedal.getSnapshot().log.map((e) => e.text);
     expect(log[2]).toBe('CC 111 = 9 → stored in Slot 9');
     expect(log.at(-1)).toBe('PC 9 → recall Slot 9');
@@ -166,28 +184,13 @@ describe('Virtual Pedal: MIDI channel', () => {
     pedal.send([0xc1, 0]);
 
     expect(pedal.getSnapshot().midiChannel).toBe(5);
-    expect(pedal.getSnapshot().state.mix).toBe(16);
+    expect(pedal.getSnapshot().state.sensitivity).toBe(16);
     expect(pedal.getSnapshot().log.map((e) => e.text)).toEqual([
       'Powered up holding both footswitches → waiting for a Program Change to set the MIDI channel',
       'CC 15 = 1 on MIDI channel 5 → ignored (pedal listens on MIDI channel 2)',
       'PC 0 on MIDI channel 5 → MIDI channel set to 5',
-      'CC 15 = 16 → Mix',
+      'CC 15 = 16 → Sensitivity',
       'PC 0 on MIDI channel 2 → ignored (pedal listens on MIDI channel 5)',
-    ]);
-  });
-});
-
-describe('Virtual Pedal: firmware 2.0', () => {
-  it('decodes Resonator Type per Channel, CC 31 Left and CC 33 Right, reading 0 and 1 as Hybrid and ≥3 as Clipped', () => {
-    const pedal = createVirtualPedal();
-
-    pedal.send([0xb1, 33, 127]);
-    pedal.send([0xb1, 31, 0]);
-
-    expect(pedal.getSnapshot().state).toMatchObject({ lResonatorType: 1, rResonatorType: 3 });
-    expect(pedal.getSnapshot().log.map((e) => e.text)).toEqual([
-      'CC 33 = 127 → R Resonator Type → Clipped',
-      'CC 31 = 0 → L Resonator Type → Hybrid',
     ]);
   });
 });

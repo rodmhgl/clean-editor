@@ -24,7 +24,7 @@ function helpTarget(node: EventTarget | null): Target | null {
 
 /**
  * The help card for whichever control is under the pointer or has keyboard focus (SPEC.md §5.10): name, CC, current
- * value and meaning, and a description that follows the Effect. It reads the live state, so it updates while dragging.
+ * value and meaning, and a description. It reads the live state, so it updates while dragging.
  */
 export function ControlHelpTip() {
   const [target, setTarget] = useState<Target | null>(null);

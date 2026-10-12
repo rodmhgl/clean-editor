@@ -1,18 +1,9 @@
-import { channelLabels, deriveEffect, deriveMode, deriveResonatorType, deriveRouting, modifyAmount } from '../../model/derive';
 import { readMessage } from '../../model/pedalReading';
 import { isToggleSlot } from '../../model/slots';
 import { defaultPedalState, defaultWorkingState, type PedalState, type WorkingState } from '../../model/state';
 import { decode } from '../decode';
 import type { MidiMessage } from '../encode';
-import {
-  CHANNEL_PARAMS,
-  DEFAULT_MIDI_CHANNEL,
-  PARAMS,
-  isOn,
-  type ParamDef,
-  type ParamId,
-  type PresetParamId,
-} from '../map';
+import { DEFAULT_MIDI_CHANNEL, PARAMS, type ParamDef, type PresetParamId } from '../map';
 import type { MidiPort, MidiTransport } from './types';
 
 export const VIRTUAL_PEDAL_PORT: MidiPort = { id: 'virtual-pedal', name: 'Virtual Pedal' };
@@ -28,22 +19,10 @@ export interface VirtualPedal extends MidiTransport {
   subscribe(cb: () => void): () => void;
 }
 
-/** What a control now does, e.g. " → Mode 2", " → 2B, 36%", " → L+R" or " → Freeze on". */
-function effectNote(param: ParamDef, state: PedalState): string {
-  if (param.id === 'routing') return ` → ${deriveRouting(state)}`;
-  const onOff = isOn(state[param.id as ParamId]) ? 'on' : 'off';
-  for (const channel of ['L', 'R'] as const) {
-    const c = CHANNEL_PARAMS[channel];
-    if (param.id === c.modify) {
-      const effect = deriveEffect(channel, state);
-      return effect ? ` → ${effect}, ${modifyAmount(state[c.modify])}%` : ' → No effect';
-    }
-    if (param.id === c.toggle || param.id === c.swap) return ` → Mode ${deriveMode(channel, state)}`;
-    if (param.id === c.footswitch) return ` → ${onOff}`;
-    if (param.id === c.hold) return ` → ${channelLabels(channel, state).hold} ${onOff}`;
-    if (param.id === c.resonatorType) return ` → ${deriveResonatorType(channel, state)}`;
-  }
-  return '';
+/** The named setting a control is now in, e.g. " → Shifty" or " → On"; nothing for a plain level. */
+function settingNote(param: ParamDef, value: number): string {
+  const setting = param.values?.find((v) => v.value === value);
+  return setting ? ` → ${setting.label}` : '';
 }
 
 const PRESET_PARAM_IDS = Object.keys(defaultWorkingState()) as PresetParamId[];
@@ -55,7 +34,7 @@ const presetPart = (state: PedalState) =>
 /** A simulated pedal that decodes every message it is sent (SPEC.md §5.3). */
 export function createVirtualPedal(midiChannel = DEFAULT_MIDI_CHANNEL): VirtualPedal {
   let snapshot: VirtualPedalSnapshot = { state: defaultPedalState(), midiChannel, log: [] };
-  /** What each Slot holds, once stored here. The factory presets in Slots 1–4 are not simulated. */
+  /** What each Slot holds, once stored here. The factory presets in the Toggle Slots are not simulated. */
   const slots = new Map<number, WorkingState>();
   let nextLogId = 1;
   /** Powered up holding both footswitches: waiting for the Program Change that sets the MIDI channel. */
@@ -108,7 +87,7 @@ export function createVirtualPedal(midiChannel = DEFAULT_MIDI_CHANNEL): VirtualP
         case 'param': {
           const param: ParamDef = PARAMS[reading.id];
           state = { ...state, [reading.id]: reading.value };
-          text = `${what} → ${param.label}${effectNote(param, state)}`;
+          text = `${what} → ${param.label}${settingNote(param, reading.value)}`;
           break;
         }
         case 'unmapped':

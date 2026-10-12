@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { defaultWorkingState } from '../model/state';
 import { DEFAULT_SETTINGS, SESSION_VERSION, parseSession, type Session } from './session';
 
-const working = { ...defaultWorkingState(), mix: 100, lModeToggle: 3 };
+const working = { ...defaultWorkingState(), sensitivity: 100, release: 3 };
 
 const saved: Session = {
   version: SESSION_VERSION,
@@ -40,26 +40,10 @@ describe('parseSession', () => {
   });
 
   it('normalises the Working State as a Preset file would be: defaults for missing params, values clamped', () => {
-    const { mix: _, ...rest } = working;
-    const session = parseSession({ ...stored(saved), working: { ...rest, lModeToggle: 9, nonsense: 1 } })!;
-    expect(session.working).toEqual({ ...working, mix: defaultWorkingState().mix, lModeToggle: 3 });
+    const { sensitivity: _, ...rest } = working;
+    const session = parseSession({ ...stored(saved), working: { ...rest, release: 9, nonsense: 1 } })!;
+    expect(session.working).toEqual({ ...working, sensitivity: defaultWorkingState().sensitivity, release: 3 });
     expect(session.working).not.toHaveProperty('nonsense');
-  });
-
-  it('keeps a Resonator Type saved before it was split per Channel as the Right Channel’s', () => {
-    const old = ({ lResonatorType, rResonatorType, ...params }: typeof working) => ({ ...params, resonatorType: 3 });
-    const raw = stored(saved);
-    const session = parseSession({
-      ...raw,
-      working: old(working),
-      source: { ...saved.source, params: old(defaultWorkingState()) },
-      slotMap: { 5: { ...saved.slotMap[5], snapshot: old(working) } },
-    });
-
-    for (const state of [session?.working, session?.source?.params, session?.slotMap[5]?.snapshot]) {
-      expect(state).toMatchObject({ lResonatorType: 2, rResonatorType: 3 });
-      expect(state).not.toHaveProperty('resonatorType');
-    }
   });
 
   it('keeps the Slot Map entries it can read and drops the rest', () => {
@@ -72,11 +56,11 @@ describe('parseSession', () => {
       6: 'junk',
       7: { slot: 7, name: 'No snapshot', writtenAt: 'y' },
       // Stored from no Preset.
-      8: { slot: 8, snapshot: { ...working, mix: 500 }, name: 'Untitled', writtenAt: 'z' },
+      8: { slot: 8, snapshot: { ...working, sensitivity: 500 }, name: 'Untitled', writtenAt: 'z' },
     };
     expect(parseSession({ ...stored(saved), slotMap })!.slotMap).toEqual({
       5: saved.slotMap[5],
-      8: { slot: 8, snapshot: { ...working, mix: 127 }, name: 'Untitled', writtenAt: 'z' },
+      8: { slot: 8, snapshot: { ...working, sensitivity: 127 }, name: 'Untitled', writtenAt: 'z' },
     });
   });
 

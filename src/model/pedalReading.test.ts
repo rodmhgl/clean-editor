@@ -8,19 +8,19 @@ describe('readMessage', () => {
   });
 
   it('reads a CC in the MIDI map as that param', () => {
-    expect(readMessage([0xb1, 15, 100], 2)).toEqual({ kind: 'param', id: 'mix', value: 100 });
-    expect(readMessage([0xb1, 105, 127], 2)).toEqual({ kind: 'param', id: 'lHold', value: 127 });
+    expect(readMessage([0xb1, 15, 100], 2)).toEqual({ kind: 'param', id: 'sensitivity', value: 100 });
+    expect(readMessage([0xb1, 106, 127], 2)).toEqual({ kind: 'param', id: 'dynamicsMax', value: 127 });
   });
 
   it('reads toggles the way the pedal does: 0/1 → position 1, ≥3 → position 3', () => {
-    expect(readMessage([0xb1, 21, 0], 2)).toMatchObject({ id: 'lModeToggle', value: 1 });
-    expect(readMessage([0xb1, 21, 2], 2)).toMatchObject({ id: 'lModeToggle', value: 2 });
-    expect(readMessage([0xb1, 21, 100], 2)).toMatchObject({ id: 'lModeToggle', value: 3 });
+    expect(readMessage([0xb1, 21, 0], 2)).toMatchObject({ id: 'release', value: 1 });
+    expect(readMessage([0xb1, 21, 2], 2)).toMatchObject({ id: 'release', value: 2 });
+    expect(readMessage([0xb1, 21, 100], 2)).toMatchObject({ id: 'release', value: 3 });
   });
 
   it('reads any non-zero switch value as on (127)', () => {
-    expect(readMessage([0xb1, 74, 1], 2)).toMatchObject({ id: 'lSwap', value: 127 });
-    expect(readMessage([0xb1, 102, 0], 2)).toMatchObject({ id: 'rFootswitch', value: 0 });
+    expect(readMessage([0xb1, 74, 1], 2)).toMatchObject({ id: 'sidechain', value: 127 });
+    expect(readMessage([0xb1, 102, 0], 2)).toMatchObject({ id: 'bypass', value: 0 });
     expect(readMessage([0xb1, 52, 40], 2)).toMatchObject({ id: 'ramping', value: 127 });
   });
 
