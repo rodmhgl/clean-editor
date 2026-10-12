@@ -16,6 +16,7 @@ test('Send All reproduces the Working State on the Virtual Pedal and makes it In
   await page.getByRole('region', { name: 'Dip switches' }).getByRole('switch', { name: 'Dusty' }).click();
   await editor.getByRole('group', { name: 'Mode' }).getByRole('radio', { name: 'Shifty' }).check();
   await editor.getByRole('button', { name: 'Swell' }).click();
+  await page.keyboard.press('b');
   await editor.getByRole('slider', { name: 'Sensitivity' }).press('ArrowUp');
   await editor.getByRole('slider', { name: 'EQ', exact: true }).press('ArrowDown');
   await editor.getByRole('group', { name: 'Envelope Type' }).getByRole('radio', { name: 'Adaptive' }).check();
@@ -24,6 +25,7 @@ test('Send All reproduces the Working State on the Virtual Pedal and makes it In
 
   await expect(pedal.getByLabel('Sensitivity')).toHaveText('77');
   await expect(pedal.getByLabel('Swell LED')).toHaveText('Off');
+  await expect(pedal.getByLabel('Bypass LED')).toHaveText('On');
 
   await connection.getByRole('button', { name: 'Send All' }).click();
 
@@ -36,7 +38,7 @@ test('Send All reproduces the Working State on the Virtual Pedal and makes it In
   await expect(pedal.getByLabel('EQ', { exact: true })).toHaveText('63');
   await expect(pedal.getByLabel('Mode')).toHaveText('Shifty');
   await expect(pedal.getByLabel('Swell LED')).toHaveText('On');
-  await expect(pedal.getByLabel('Bypass LED')).toHaveText('On');
+  await expect(pedal.getByLabel('Bypass LED')).toHaveText('Off');
   await expect(pedal.getByLabel('Dips on')).toHaveText('Dusty');
 
   // A single edit keeps the status it found.

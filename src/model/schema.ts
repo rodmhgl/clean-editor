@@ -3,10 +3,22 @@ import type { WorkingState } from './state';
 
 // The Preset file format (ADR 0002, SPEC.md §5.6): a small envelope and a flat map of raw preset-scoped params.
 
-export const PRESET_FORMAT = 'lost-found-preset';
+export const PRESET_FORMAT = 'clean-preset';
 
 /** A Bundle: full copies of several Presets in one file, for sharing or backup. */
-export const BUNDLE_FORMAT = 'lost-found-bundle';
+export const BUNDLE_FORMAT = 'clean-bundle';
+
+/** Another pedal's file is refused, never loaded best-effort: it would come out an all-defaults Preset (ADR 0002). */
+const OTHER_PEDALS: Record<string, string> = {
+  'lost-found-preset': 'This is a Lost+Found Preset, open it in the Lost+Found editor',
+  'lost-found-bundle': 'This is a Lost+Found Bundle, open it in the Lost+Found editor',
+};
+
+/** Why a file object belongs to another pedal, or null if it doesn't seem to. */
+function otherPedalError(file: unknown): string | null {
+  if (!isObject(file) || typeof file.format !== 'string' || !Object.hasOwn(OTHER_PEDALS, file.format)) return null;
+  return OTHER_PEDALS[file.format]!;
+}
 
 /** Bump with a migration whenever a preset param is added, a param ID is renamed or what a value means changes (ADR 0002). */
 export const SCHEMA_VERSION = 1;
@@ -87,6 +99,8 @@ export type LibraryFileResult = { ok: true; presets: Preset[]; problems: string[
  */
 export function parseLibraryFile(text: string): LibraryFileResult {
   const file = parseJson(text);
+  const otherPedal = otherPedalError(file);
+  if (otherPedal) return { ok: false, error: otherPedal };
   if (isObject(file) && file.format === PRESET_FORMAT) {
     const result = readPreset(file);
     return result.ok ? { ok: true, presets: [result.preset], problems: result.warnings } : result;
@@ -128,6 +142,8 @@ function schemaVersionError(schemaVersion: unknown): string | null {
 
 /** A Preset from its file object, whether a file of its own or inside a Bundle. */
 function readPreset(file: unknown): ParseResult {
+  const otherPedal = otherPedalError(file);
+  if (otherPedal) return { ok: false, error: otherPedal };
   if (!isObject(file) || file.format !== PRESET_FORMAT) return { ok: false, error: 'Not a Preset file' };
   if (typeof file.id !== 'string' || !file.id) return { ok: false, error: 'Missing id' };
   const name = typeof file.name === 'string' ? presetName(file.name) : null;

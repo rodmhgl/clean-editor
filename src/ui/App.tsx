@@ -7,13 +7,14 @@ import { ControlHelpTip } from './help/ControlHelpTip';
 import { useLayoutScale } from './layoutScale';
 import { DipPanel } from './panels/DipPanel';
 import { GlobalSettingsPanel } from './panels/GlobalSettingsPanel';
-import { MapPanel } from './panels/MapPanel';
+import { HiddenOptionsPanel } from './panels/HiddenOptionsPanel';
+import { MainPanel } from './panels/MainPanel';
 import { PerformancePanel } from './panels/PerformancePanel';
 import { SlotRail } from './SlotRail';
 import { useShortcuts } from './useShortcuts';
 import { VirtualPedalView } from './VirtualPedalView';
 
-/** The console: every pedal control, then the dips, Global Settings and the Virtual Pedal (SPEC.md §5.4). */
+/** The console: the pedal's controls as on the pedal, then the dips, Global Settings and the Virtual Pedal (SPEC.md §5.4). */
 export function App() {
   const working = useEditorStore((s) => s.editor.working);
   const setParam = useEditorStore((s) => s.setParam);
@@ -33,7 +34,10 @@ export function App() {
         <main className="main-column">
           <WebMidiNote />
           <section className="console" aria-label="Editor">
-            <MapPanel state={working} setParam={setParam} />
+            <div className="console-column">
+              <MainPanel state={working} setParam={setParam} />
+              <HiddenOptionsPanel state={working} setParam={setParam} />
+            </div>
             <PerformancePanel />
           </section>
           <DipPanel state={working} setParam={setParam} />

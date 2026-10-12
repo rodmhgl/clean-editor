@@ -1,4 +1,4 @@
-import { useRef, type KeyboardEvent, type PointerEvent } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import type { ParamDef } from '../midi/map';
 import { helpFor } from './help/ControlHelpTip';
 import { CcNumber } from './CcNumber';
@@ -12,14 +12,30 @@ type Props = {
 /**
  * A momentary Performance Control (Dynamics Max): on while pressed, like holding the footswitch. Over MIDI it is a
  * level (SPEC.md §4.4), so the editor chooses press-and-hold and releases on every way a press can end.
+ * Shift-click (or Shift+Enter/Space) latches it on in the editor until the next click; the pedal's Latch dip
+ * plays no part (SPEC.md §5.4).
  */
 export function HoldButton({ param, on, onChange }: Props) {
   const pressed = useRef(false);
+  const [latched, setLatched] = useState(false);
+  // Anything else that turns it off ends the latch too.
+  useEffect(() => {
+    if (!on) setLatched(false);
+  }, [on]);
 
-  const press = () => {
+  /** A press starts a hold, latches (with Shift), or ends a latch. */
+  const press = (shift: boolean) => {
     if (pressed.current) return;
-    pressed.current = true;
-    onChange(true);
+    if (latched) {
+      setLatched(false);
+      onChange(false);
+    } else if (shift) {
+      setLatched(true);
+      onChange(true);
+    } else {
+      pressed.current = true;
+      onChange(true);
+    }
   };
   const release = () => {
     if (!pressed.current) return;
@@ -30,7 +46,7 @@ export function HoldButton({ param, on, onChange }: Props) {
   const onPointerDown = (e: PointerEvent<HTMLButtonElement>) => {
     if (e.button !== 0) return;
     e.currentTarget.setPointerCapture(e.pointerId);
-    press();
+    press(e.shiftKey);
   };
   const isHoldKey = (e: KeyboardEvent) => e.key === ' ' || e.key === 'Enter';
 
@@ -49,14 +65,14 @@ export function HoldButton({ param, on, onChange }: Props) {
       onKeyDown={(e) => {
         if (!isHoldKey(e)) return;
         e.preventDefault();
-        press();
+        if (!e.repeat) press(e.shiftKey);
       }}
       onKeyUp={(e) => isHoldKey(e) && release()}
       onBlur={release}
     >
       <span className="hold-name">{param.label}</span>
       <span className="hold-cc">
-        press &amp; hold
+        {latched ? 'latched' : 'hold · shift-click latches'}
         <CcNumber> · CC {param.cc}</CcNumber>
       </span>
     </button>

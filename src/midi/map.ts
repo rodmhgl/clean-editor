@@ -178,22 +178,6 @@ export type ParamId = keyof typeof PARAMS;
 /** A 3-position control's middle position: Release on User, Mode on Manual, Physics off. */
 export const TOGGLE_MIDDLE = 2;
 
-/** The Ramp / Expression target dip for each knob that has one (CC 61–65). */
-export const TARGET_DIPS = {
-  dynamics: 'dynamicsTarget',
-  attack: 'attackTarget',
-  eq: 'eqTarget',
-  dry: 'dryTarget',
-  wet: 'wetTarget',
-} as const satisfies Partial<Record<ParamId, ParamId>>;
-
-type TargetDipId = (typeof TARGET_DIPS)[keyof typeof TARGET_DIPS];
-
-/** Whether ramping is engaged: true while any target dip is on (SPEC.md §3.6). */
-export function isRampingEngaged(dips: Record<TargetDipId, number>): boolean {
-  return Object.values(TARGET_DIPS).some((id) => isOn(dips[id]));
-}
-
 export type DynamicsZone = 'Compression' | 'Limiting' | 'Sag';
 
 /**
@@ -213,6 +197,20 @@ export type PresetParamId = {
 export type PerformanceParamId = {
   [K in ParamId]: (typeof PARAMS)[K]['scope'] extends 'performance' ? K : never;
 }[ParamId];
+
+/** The Ramp / Expression target dip for each knob that has one (CC 61–65). Any of them on engages ramping (SPEC.md §3.6). */
+export const TARGET_DIPS: Partial<Record<PresetParamId, PresetParamId>> = {
+  dynamics: 'dynamicsTarget',
+  attack: 'attackTarget',
+  eq: 'eqTarget',
+  dry: 'dryTarget',
+  wet: 'wetTarget',
+};
+
+/** Whether ramping is engaged: true while any target dip is on (SPEC.md §3.6). */
+export function isRampingEngaged(dips: Record<PresetParamId, number>): boolean {
+  return Object.values(TARGET_DIPS).some((id) => isOn(dips[id]));
+}
 
 const byCc = new Map<number, ParamDef>(Object.values(PARAMS).map((p) => [p.cc, p]));
 

@@ -92,9 +92,9 @@ describe('Virtual Pedal: Clean controls', () => {
     expect(pedal.getSnapshot().log.map((e) => e.text)).toEqual([
       'CC 102 = 0 → Bypass → Off',
       'CC 103 = 1 → Swell → On',
-      'CC 78 = 64 → Dusty → On',
+      'CC 78 = 64 → Dusty → On · Dusty: limiter is now an overdrive',
       'CC 67 = 1 → Sweep → T',
-      'CC 32 = 2 → Shifty Response → Envelope',
+      'CC 32 = 2 → Shifty Response → Envelope · Shifty Response has no effect outside the Shifty EQ mode (unverified)',
       'CC 106 = 127 → Dynamics Max → On',
     ]);
   });
@@ -192,5 +192,53 @@ describe('Virtual Pedal: MIDI channel', () => {
       'CC 15 = 16 → Sensitivity',
       'PC 0 on MIDI channel 2 → ignored (pedal listens on MIDI channel 5)',
     ]);
+  });
+});
+
+describe('Virtual Pedal: log notes (SPEC.md §5.3)', () => {
+  const textsAfter = (...messages: number[][]) => {
+    const pedal = createVirtualPedal();
+    messages.forEach((m) => pedal.send(m));
+    return pedal.getSnapshot().log.map((e) => e.text);
+  };
+
+  it('notes ramping is engaged when the first target dip turns on, and only then', () => {
+    expect(textsAfter([0xb1, 66, 127], [0xb1, 63, 127], [0xb1, 61, 127], [0xb1, 63, 127])).toEqual([
+      'CC 66 = 127 → Bounce → On',
+      'CC 63 = 127 → EQ target → On · Ramping engaged: SENSITIVITY knob now sets ramp speed',
+      'CC 61 = 127 → Dynamics target → On',
+      'CC 63 = 127 → EQ target → On',
+    ]);
+  });
+
+  it('notes ramping again once every target dip has been off', () => {
+    expect(textsAfter([0xb1, 65, 127], [0xb1, 65, 0], [0xb1, 65, 1]).at(-1)).toBe(
+      'CC 65 = 1 → Wet target → On · Ramping engaged: SENSITIVITY knob now sets ramp speed',
+    );
+  });
+
+  it('notes what Dusty, Sidechain and Swell Aux do when they turn on', () => {
+    expect(textsAfter([0xb1, 78, 127], [0xb1, 74, 127], [0xb1, 77, 127], [0xb1, 77, 127], [0xb1, 78, 0])).toEqual([
+      'CC 78 = 127 → Dusty → On · Dusty: limiter is now an overdrive',
+      'CC 74 = 127 → Sidechain → On · Sidechain: following the external input',
+      'CC 77 = 127 → Swell Aux → On · Swell Aux: AUX now triggers manual swells',
+      'CC 77 = 127 → Swell Aux → On',
+      'CC 78 = 0 → Dusty → Off',
+    ]);
+  });
+
+  it('notes Shifty Response has no effect when it changes outside the Shifty EQ mode (unverified, hardware check #3)', () => {
+    expect(textsAfter([0xb1, 32, 3], [0xb1, 32, 3], [0xb1, 22, 1], [0xb1, 32, 0])).toEqual([
+      'CC 32 = 3 → Shifty Response → Envelope · Shifty Response has no effect outside the Shifty EQ mode (unverified)',
+      'CC 32 = 3 → Shifty Response → Envelope',
+      'CC 22 = 1 → Mode → Shifty',
+      'CC 32 = 0 → Shifty Response → ASR',
+    ]);
+  });
+
+  it('adds no note to a recalled Slot', () => {
+    const texts = textsAfter([0xb1, 78, 127], [0xb1, 111, 9], [0xb1, 78, 0], [0xc1, 9]);
+
+    expect(texts.at(-1)).toBe('PC 9 → recall Slot 9');
   });
 });

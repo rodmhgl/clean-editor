@@ -10,8 +10,6 @@ const ROWS = (Object.values(PARAMS) as ParamDef[])
   .sort((a, b) => Number(a.group === 'hidden') - Number(b.group === 'hidden'))
   .map((p) => p.id as PresetParamId);
 
-const TARGET_DIP: Partial<Record<PresetParamId, PresetParamId>> = TARGET_DIPS;
-
 type Props = { state: WorkingState; setParam(id: PresetParamId, value: number): void };
 
 function ValueBar({ id, state, setParam }: Props & { id: PresetParamId }) {
@@ -59,7 +57,7 @@ export function ParamTable({ state, setParam }: Props) {
       <tbody>
         {ROWS.map((id) => {
           const param = PARAMS[id];
-          const dip = TARGET_DIP[id];
+          const dip = TARGET_DIPS[id];
           return (
             <tr key={id} className={`param-row is-${param.group}`}>
               <th scope="row">
