@@ -1676,6 +1676,18 @@ button:disabled {
   color: var(--muted);
 }
 
+.help-guides {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 16px;
+}
+
+.help-guides .bar-button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
 .help-guide p,
 .help-guide ul,
 .help-guide ol {
