@@ -1,4 +1,4 @@
-import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import type { ParamDef } from '../midi/map';
 import { helpFor } from './help/ControlHelpTip';
 import { CcNumber } from './CcNumber';
@@ -18,6 +18,10 @@ type Props = {
 export function HoldButton({ param, on, onChange }: Props) {
   const pressed = useRef(false);
   const [latched, setLatched] = useState(false);
+  // Anything else that turns it off ends the latch too.
+  useEffect(() => {
+    if (!on) setLatched(false);
+  }, [on]);
 
   /** A press starts a hold, latches (with Shift), or ends a latch. */
   const press = (shift: boolean) => {

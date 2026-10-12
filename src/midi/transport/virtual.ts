@@ -3,7 +3,7 @@ import { isToggleSlot } from '../../model/slots';
 import { defaultPedalState, defaultWorkingState, type PedalState, type WorkingState } from '../../model/state';
 import { decode } from '../decode';
 import type { MidiMessage } from '../encode';
-import { DEFAULT_MIDI_CHANNEL, PARAMS, isOn, settingLabel, type ParamDef, type PresetParamId } from '../map';
+import { DEFAULT_MIDI_CHANNEL, PARAMS, TARGET_DIPS, isOn, settingLabel, type ParamDef, type PresetParamId } from '../map';
 import type { MidiPort, MidiTransport } from './types';
 
 export const VIRTUAL_PEDAL_PORT: MidiPort = { id: 'virtual-pedal', name: 'Virtual Pedal' };
@@ -25,10 +25,12 @@ function settingNote(param: ParamDef, value: number): string {
   return setting ? ` → ${setting}` : '';
 }
 
-const TARGET_DIPS = [PARAMS.dynamicsTarget, PARAMS.attackTarget, PARAMS.eqTarget, PARAMS.dryTarget, PARAMS.wetTarget];
-const rampingEngaged = (state: PedalState) => TARGET_DIPS.some((p) => isOn(state[p.id]));
-const turnedOn = (param: ParamDef) => (before: PedalState, after: PedalState) =>
-  !isOn(before[param.id as PresetParamId]) && isOn(after[param.id as PresetParamId]);
+/** Whether any Ramp / Expression target dip is on, which engages ramping on the pedal (not the Ramping control, CC 52). */
+const anyTargetDipOn = (state: PedalState) => Object.values(TARGET_DIPS).some((id) => isOn(state[id]));
+/** A note's trigger: the dip `id` has just turned on. */
+const turnedOn = (id: PresetParamId) => (before: PedalState, after: PedalState) => !isOn(before[id]) && isOn(after[id]);
+/** Mode's Shifty position, as the pedal state holds it. */
+const SHIFTY = PARAMS.mode.values[0]!.value;
 
 /**
  * What a message did beyond setting its control, noted when it starts to apply (SPEC.md §5.3). `unverified` names
@@ -36,14 +38,14 @@ const turnedOn = (param: ParamDef) => (before: PedalState, after: PedalState) =>
  */
 const NOTES: { applies(before: PedalState, after: PedalState): boolean; text: string; unverified?: number }[] = [
   {
-    applies: (before, after) => !rampingEngaged(before) && rampingEngaged(after),
+    applies: (before, after) => !anyTargetDipOn(before) && anyTargetDipOn(after),
     text: 'Ramping engaged: SENSITIVITY knob now sets ramp speed',
   },
-  { applies: turnedOn(PARAMS.dusty), text: 'Dusty: limiter is now an overdrive' },
-  { applies: turnedOn(PARAMS.sidechain), text: 'Sidechain: following the external input' },
-  { applies: turnedOn(PARAMS.swellAux), text: 'Swell Aux: AUX now triggers manual swells' },
+  { applies: turnedOn('dusty'), text: 'Dusty: limiter is now an overdrive' },
+  { applies: turnedOn('sidechain'), text: 'Sidechain: following the external input' },
+  { applies: turnedOn('swellAux'), text: 'Swell Aux: AUX now triggers manual swells' },
   {
-    applies: (before, after) => before.shiftyResponse !== after.shiftyResponse && settingLabel(PARAMS.mode, after.mode) !== 'Shifty',
+    applies: (before, after) => before.shiftyResponse !== after.shiftyResponse && after.mode !== SHIFTY,
     text: 'Shifty Response has no effect outside the Shifty EQ mode',
     unverified: 3,
   },

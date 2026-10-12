@@ -185,6 +185,15 @@ export type PerformanceParamId = {
   [K in ParamId]: (typeof PARAMS)[K]['scope'] extends 'performance' ? K : never;
 }[ParamId];
 
+/** The Ramp / Expression target dip for each knob that has one (CC 61–65). Any of them on engages ramping (SPEC.md §3.6). */
+export const TARGET_DIPS: Partial<Record<PresetParamId, PresetParamId>> = {
+  dynamics: 'dynamicsTarget',
+  attack: 'attackTarget',
+  eq: 'eqTarget',
+  dry: 'dryTarget',
+  wet: 'wetTarget',
+};
+
 const byCc = new Map<number, ParamDef>(Object.values(PARAMS).map((p) => [p.cc, p]));
 
 /** How the pedal reads an on/off control: 0 = off, ≥1 = on. */
