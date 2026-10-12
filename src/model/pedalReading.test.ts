@@ -10,12 +10,6 @@ describe('readMessage', () => {
   it('reads a CC in the MIDI map as that param', () => {
     expect(readMessage([0xb1, 15, 100], 2)).toEqual({ kind: 'param', id: 'mix', value: 100 });
     expect(readMessage([0xb1, 105, 127], 2)).toEqual({ kind: 'param', id: 'lHold', value: 127 });
-    expect(readMessage([0xb1, 57, 0], 2)).toEqual({ kind: 'param', id: 'dryKill', value: 0 });
-  });
-
-  it('reads a trigger CC as firing it, whatever its value', () => {
-    expect(readMessage([0xb1, 112, 9], 2)).toEqual({ kind: 'trigger', id: 'randomL' });
-    expect(readMessage([0xb1, 56, 0], 2)).toEqual({ kind: 'trigger', id: 'factoryReset' });
   });
 
   it('reads toggles the way the pedal does: 0/1 → position 1, ≥3 → position 3', () => {
@@ -28,10 +22,6 @@ describe('readMessage', () => {
     expect(readMessage([0xb1, 74, 1], 2)).toMatchObject({ id: 'lSwap', value: 127 });
     expect(readMessage([0xb1, 102, 0], 2)).toMatchObject({ id: 'rFootswitch', value: 0 });
     expect(readMessage([0xb1, 52, 40], 2)).toMatchObject({ id: 'ramping', value: 127 });
-  });
-
-  it('clamps an enum to the values the pedal reads', () => {
-    expect(readMessage([0xb1, 53, 40], 2)).toMatchObject({ id: 'lSubdivision', value: 12 });
   });
 
   it('reads CC 111 = n as storing into Slot n, and any value that is no Slot as reaching none', () => {
@@ -51,14 +41,9 @@ describe('readMessage', () => {
     expect(readMessage([0xc1, 123], 2)).toEqual({ kind: 'noSuchSlot', via: 'recall', slot: 123 });
   });
 
-  it('reads MIDI clock, which has no MIDI channel', () => {
-    expect(readMessage([0xf8], 2)).toEqual({ kind: 'clock', message: 'Clock' });
-    expect(readMessage([0xfa], 2)).toEqual({ kind: 'clock', message: 'Start' });
-    expect(readMessage([0xfc], 5)).toEqual({ kind: 'clock', message: 'Stop' });
-  });
-
   it('reads anything else as unknown, whatever its MIDI channel', () => {
     expect(readMessage([0xfe], 2)).toEqual({ kind: 'unknown' });
+    expect(readMessage([0xf8], 2)).toEqual({ kind: 'unknown' });
     expect(readMessage([0x90, 60, 100], 2)).toEqual({ kind: 'unknown' });
     expect(readMessage([0xb1, 15], 2)).toEqual({ kind: 'unknown' });
   });

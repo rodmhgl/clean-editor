@@ -28,21 +28,13 @@ describe('Virtual Pedal transport', () => {
     expect(pedal.getSnapshot().state.mix).toBe(12);
   });
 
-  it('logs a run of MIDI clock ticks as one row that counts them', () => {
+  it('logs MIDI clock as unknown: the pedal doesn’t follow it', () => {
     const pedal = createVirtualPedal();
 
     pedal.send([0xf8]);
-    pedal.send([0xf8]);
-    pedal.send([0xb1, 51, 127]);
-    pedal.send([0xf8]);
     pedal.send([0xfa]);
 
-    expect(pedal.getSnapshot().log.map((e) => e.text)).toEqual([
-      'MIDI Clock ×2 → ignored (Clock Listen off)',
-      'CC 51 = 127 → Clock Listen → on',
-      'MIDI Clock ×1 → tempo follows it',
-      'MIDI Start → no effect (assumed)',
-    ]);
+    expect(pedal.getSnapshot().log.map((e) => e.text)).toEqual(['Unknown: F8', 'Unknown: FA']);
   });
 
   it('notifies subscribers when its state changes', () => {
@@ -134,15 +126,15 @@ describe('Virtual Pedal: Slots', () => {
   it('stores its Preset controls with CC 111 = n and brings them back with PC n', () => {
     const pedal = createVirtualPedal();
     pedal.send([0xb1, 15, 100]);
-    pedal.send([0xb1, 57, 127]);
+    pedal.send([0xb1, 100, 90]);
 
     pedal.send([0xb1, 111, 9]);
     pedal.send([0xb1, 15, 10]);
-    pedal.send([0xb1, 57, 0]);
+    pedal.send([0xb1, 100, 0]);
     pedal.send([0xc1, 9]);
 
-    // Dry Kill is a Global Setting, so a Slot neither saves nor restores it.
-    expect(pedal.getSnapshot().state).toMatchObject({ mix: 100, dryKill: 0 });
+    // Expression is a Performance Control, so a Slot neither saves nor restores it.
+    expect(pedal.getSnapshot().state).toMatchObject({ mix: 100, expression: 0 });
     const log = pedal.getSnapshot().log.map((e) => e.text);
     expect(log[2]).toBe('CC 111 = 9 → stored in Slot 9');
     expect(log.at(-1)).toBe('PC 9 → recall Slot 9');
@@ -161,21 +153,9 @@ describe('Virtual Pedal: Slots', () => {
       'PC 123 → no such Slot, nothing changes',
     ]);
   });
-
-  it('erases every stored Slot on Factory Reset', () => {
-    const pedal = createVirtualPedal();
-    pedal.send([0xb1, 15, 100]);
-    pedal.send([0xb1, 111, 9]);
-
-    pedal.send([0xb1, 56, 127]);
-    pedal.send([0xc1, 9]);
-
-    expect(pedal.getSnapshot().state.mix).toBe(64);
-    expect(pedal.getSnapshot().log.at(-1)?.text).toBe('PC 9 → recall Slot 9 → empty, nothing changes');
-  });
 });
 
-describe('Virtual Pedal: Global Settings', () => {
+describe('Virtual Pedal: MIDI channel', () => {
   it('powered up holding both footswitches, adopts the MIDI channel of the first Program Change', () => {
     const pedal = createVirtualPedal();
 
@@ -194,29 +174,6 @@ describe('Virtual Pedal: Global Settings', () => {
       'CC 15 = 16 → Mix',
       'PC 0 on MIDI channel 2 → ignored (pedal listens on MIDI channel 5)',
     ]);
-  });
-
-  it('decodes Dry Kill and Clock Listen as on/off', () => {
-    const pedal = createVirtualPedal();
-
-    pedal.send([0xb1, 57, 1]);
-    pedal.send([0xb1, 51, 127]);
-
-    expect(pedal.getSnapshot().state).toMatchObject({ dryKill: 127, clockListen: 127 });
-    expect(pedal.getSnapshot().log.map((e) => e.text)).toEqual(['CC 57 = 1 → Dry Kill → on', 'CC 51 = 127 → Clock Listen → on']);
-  });
-
-  it('on Factory Reset returns every control to its default, keeping the MIDI channel and Dry Kill (assumed)', () => {
-    const pedal = createVirtualPedal(3);
-
-    pedal.send([0xb2, 15, 100]);
-    pedal.send([0xb2, 57, 127]);
-    pedal.send([0xb2, 56, 127]);
-
-    expect(pedal.getSnapshot()).toMatchObject({ midiChannel: 3, state: { mix: 64, dryKill: 127 } });
-    expect(pedal.getSnapshot().log.at(-1)?.text).toBe(
-      'CC 56 = 127 → Factory Reset → every Slot erased, controls back to defaults (assumed: MIDI channel and Dry Kill kept)',
-    );
   });
 });
 

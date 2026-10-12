@@ -23,14 +23,11 @@ test('a simulated MIDI input automates the pedal on its MIDI channel, with the s
   await expect(log.getByRole('listitem').last()).toHaveText('CC 15 = 100 → Mix');
   await expect(editor.getByRole('slider', { name: 'Mix' })).toHaveAttribute('aria-valuenow', '100');
 
-  // Another MIDI channel is ignored: nothing reaches the pedal.
+  // Another MIDI channel, and MIDI clock, are ignored: nothing reaches the pedal.
   await play(page, [0xb4, 15, 3]);
   await play(page, [0xf8]);
-  await play(page, [0xf8]);
-  await expect(log.getByRole('listitem').last()).toHaveText('MIDI Clock ×2 → ignored (Clock Listen off)');
-  await expect(log.getByRole('listitem').nth(-2)).toHaveText('CC 15 = 100 → Mix');
-
   await play(page, [0xc1, 9]);
+  await expect(log.getByRole('listitem').nth(-2)).toHaveText('CC 15 = 100 → Mix');
   await expect(log.getByRole('listitem').last()).toHaveText('PC 9 → recall Slot 9 → empty, nothing changes');
   await expect(page.getByLabel('Sync Status')).toHaveText('Unknown');
 });

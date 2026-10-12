@@ -64,11 +64,10 @@ describe('describeControl', () => {
     expect(describeControl('blend', withWorking({ routing: 2, blend: 127 })).meaning).toBe('L/R balance 100%');
   });
 
-  it('shows a Routing, switch or subdivision value by its label', () => {
+  it('shows a Routing or switch value by its label', () => {
     expect(describeControl('routing', withWorking({ routing: 3 })).meaning).toBe('R→L');
     expect(describeControl('trails', withWorking({ trails: 127 })).meaning).toBe('On');
     expect(describeControl('sweep', withWorking({ sweep: 127 })).meaning).toBe('T');
-    expect(describeControl('lSubdivision', withWorking({ lSubdivision: 5 })).meaning).toBe('dotted eighth');
   });
 
   it('shows centred controls relative to noon', () => {
@@ -77,20 +76,10 @@ describe('describeControl', () => {
     expect(describeControl('wetVolume', withWorking({ wetVolume: 54 })).meaning).toBe('Noon −10');
   });
 
-  it('reads Global Settings from the Global Settings', () => {
+  it('reads Performance Controls from the Performance Controls', () => {
     const state = initialEditorState();
-    const help = describeControl('dryKill', { ...state, global: { ...state.global, dryKill: 127 } });
-    expect(help).toMatchObject({ name: 'Dry Kill', cc: 57, value: 127, meaning: 'On', description: PARAMS.dryKill.help });
-  });
-
-  it('gives triggers no value', () => {
-    expect(describeControl('tap', initialEditorState())).toEqual({
-      name: 'Tap Tempo',
-      cc: 93,
-      value: null,
-      meaning: 'Any value fires it',
-      description: PARAMS.tap.help,
-    });
+    const help = describeControl('ramping', { ...state, performance: { ...state.performance, ramping: 127 } });
+    expect(help).toMatchObject({ name: 'Ramping', cc: 52, value: 127, meaning: 'On', description: PARAMS.ramping.help });
   });
 
   it('describes every param', () => {

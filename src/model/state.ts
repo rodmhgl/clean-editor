@@ -1,7 +1,6 @@
 import {
   DEFAULT_MIDI_CHANNEL,
   PARAMS,
-  type GlobalParamId,
   type ParamDef,
   type ParamId,
   type PerformanceParamId,
@@ -15,16 +14,16 @@ export type WorkingState = Record<PresetParamId, number>;
 export type PerformanceState = Record<PerformanceParamId, number>;
 
 /** Global Settings: no Preset changes them, and Send All never sends them. */
-export type GlobalSettings = { midiChannel: number } & Record<GlobalParamId, number>;
+export type GlobalSettings = { midiChannel: number };
 
 /** Every control the pedal itself holds, whatever its scope. What the Virtual Pedal simulates. */
 export type PedalState = Record<ParamId, number>;
 
-/** Each param's default, for every param of `scope` that holds a value (all of them if no scope is given). */
+/** Each param's default, for every param of `scope` (all of them if no scope is given). */
 const defaultsOf = <Id extends ParamId>(scope?: ParamDef['scope']) =>
   Object.fromEntries(
     Object.values(PARAMS)
-      .filter((p: ParamDef) => !scope || (p.scope === scope && p.kind !== 'trigger'))
+      .filter((p: ParamDef) => !scope || p.scope === scope)
       .map((p) => [p.id, p.default]),
   ) as Record<Id, number>;
 
@@ -37,7 +36,7 @@ export function defaultPerformanceState(): PerformanceState {
 }
 
 export function defaultGlobalSettings(): GlobalSettings {
-  return { midiChannel: DEFAULT_MIDI_CHANNEL, ...defaultsOf<GlobalParamId>('global') };
+  return { midiChannel: DEFAULT_MIDI_CHANNEL };
 }
 
 export function defaultPedalState(): PedalState {

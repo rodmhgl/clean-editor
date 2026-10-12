@@ -25,17 +25,11 @@ describe('routeIncoming', () => {
   });
 
   it.each([
-    ['clock', [0xf8]],
-    ['Start', [0xfa]],
-    ['Continue', [0xfb]],
-    ['Stop', [0xfc]],
-  ])('always passes MIDI %s through', (_, bytes) => {
-    expect(routeIncoming(bytes, 2)).toBe('passThrough');
-    expect(routeIncoming(bytes, 16)).toBe('passThrough');
-  });
-
-  it.each([
     ['SysEx', [0xf0, 0x7e, 0x7f, 0xf7]],
+    ['MIDI clock', [0xf8]],
+    ['MIDI Start', [0xfa]],
+    ['MIDI Continue', [0xfb]],
+    ['MIDI Stop', [0xfc]],
     ['Active Sensing', [0xfe]],
     ['Reset', [0xff]],
     ['an empty message', []],

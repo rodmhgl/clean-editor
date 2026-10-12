@@ -1,4 +1,4 @@
-import { CHANNEL_PARAMS, PARAMS, type ParamDef, type ParamId, type SettableParamId } from '../midi/map';
+import { CHANNEL_PARAMS, PARAMS, type ParamDef, type ParamId } from '../midi/map';
 import { valueOf, type EditorState } from './core';
 import { blendMeaning, channelLabels, deriveEffect, deriveMode, type Channel } from './derive';
 import { EFFECTS, MODE_NAMES } from './effects';
@@ -10,8 +10,8 @@ export type ControlHelp = {
   /** The param's label, plus the Effect's caption for a Channel's TIME, MODIFY, ALT or Hold. */
   name: string;
   cc: number;
-  /** The raw value the editor holds; null for a trigger, which holds none. */
-  value: number | null;
+  /** The raw value the editor holds. */
+  value: number;
   /** What that value means, e.g. "B · Decay 41%", "Position 2 · Mode 5 Synth", "On". */
   meaning: string;
   description: string;
@@ -50,10 +50,7 @@ function plainMeaning(param: ParamDef, value: number, state: EditorState): strin
 /** Help for a control, read against the editor's current state. */
 export function describeControl(id: ParamId, state: EditorState): ControlHelp {
   const param: ParamDef = PARAMS[id];
-  if (param.kind === 'trigger') {
-    return { name: param.label, cc: param.cc, value: null, meaning: 'Any value fires it', description: param.help };
-  }
-  const value = valueOf(state, id as SettableParamId);
+  const value = valueOf(state, id);
   const base = { name: param.label, cc: param.cc, value, meaning: plainMeaning(param, value, state), description: param.help };
 
   const toggleOf = (['L', 'R'] as const).find((c) => CHANNEL_PARAMS[c].toggle === id);

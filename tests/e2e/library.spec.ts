@@ -57,7 +57,7 @@ test('save, edit and recall round-trip the Working State and the Virtual Pedal',
   const file = await readPresetFile(page, 'shimmer-tape.lfpreset.json');
   expect(file).toMatchObject({ format: 'lost-found-preset', schemaVersion: 3, name: 'Shimmer Tape' });
   expect(file.params).toMatchObject({ lModeToggle: 2, mix: 74, lFootswitch: 127 });
-  expect(file.params).not.toHaveProperty('dryKill');
+  expect(file.params).not.toHaveProperty('expression');
   const shimmerChannel = await pedal.getByLabel('Left Channel').textContent();
 
   // Further edits mark it modified; New replaces it with the defaults.

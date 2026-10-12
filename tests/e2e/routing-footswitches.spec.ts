@@ -27,23 +27,21 @@ test('Virtual Pedal LEDs follow the footswitch buttons', async ({ page }) => {
   await expect(pedal.getByLabel('Left LED')).toHaveText('Off');
 });
 
-test('Routing toggle sends CC 22 and redraws the routing diagram; Blend follows it', async ({ page }) => {
+test('Routing toggle sends CC 22; Blend follows it', async ({ page }) => {
   await page.goto('/');
   const editor = page.getByRole('region', { name: 'Editor' });
   const log = page.getByRole('region', { name: 'Virtual Pedal' }).getByRole('log');
   const routing = editor.getByRole('group', { name: 'Routing' });
 
-  await expect(editor.getByRole('img', { name: /^Routing:/ })).toHaveAccessibleName('Routing: L→R (series)');
   await expect(editor.getByText('Blend = level of Right')).toBeVisible();
 
   await routing.getByRole('radio', { name: 'L+R' }).check();
   await expect(log.getByRole('listitem').last()).toHaveText('CC 22 = 2 → Routing → L+R');
-  await expect(editor.getByRole('img', { name: /^Routing:/ })).toHaveAccessibleName('Routing: L+R (parallel)');
   await expect(editor.getByText('Blend = L/R balance')).toBeVisible();
 
   await routing.getByRole('radio', { name: 'R→L' }).check();
   await expect(log.getByRole('listitem').last()).toHaveText('CC 22 = 3 → Routing → R→L');
-  await expect(editor.getByRole('img', { name: /^Routing:/ })).toHaveAccessibleName('Routing: R→L (series)');
+  await expect(editor.getByText('Blend = level of Left')).toBeVisible();
 
   const blend = editor.getByRole('slider', { name: 'Blend' });
   await blend.focus();

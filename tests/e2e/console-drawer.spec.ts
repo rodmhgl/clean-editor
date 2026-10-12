@@ -70,7 +70,6 @@ test('recalling a Slot sends PC n; storing asks first, then sends everything and
   await page.getByRole('navigation', { name: 'Slots' }).getByRole('button', { name: /^Recall Slot 5 ·/ }).click();
   await expect(log.getByRole('listitem').last()).toHaveText('PC 5 → recall Slot 5 → empty, nothing changes');
   await expect(syncStatus).toHaveText('Unknown');
-  await expect(page.getByRole('region', { name: /^LEFT ·/ }).getByText(/Mode: unknown/)).toBeVisible();
 
   const store = page.getByRole('button', { name: 'Store to 05' });
   await store.click();
@@ -96,29 +95,14 @@ test('the Slots tab selects a Slot without recalling it', async ({ page }) => {
   await expect(log.getByRole('listitem').last()).toHaveText('PC 2 → recall Slot 2 → factory preset (not simulated), nothing changes');
 });
 
-test('Tap, subdivisions, Ramping and dips send their CCs', async ({ page }) => {
+test('dips send their CCs', async ({ page }) => {
   await page.goto('/');
-  const tempo = page.getByRole('region', { name: 'Tempo' });
   const dips = page.getByRole('region', { name: 'Dip switches' });
   const log = page.getByRole('region', { name: 'Virtual Pedal' }).getByRole('log');
-
-  await tempo.getByRole('button', { name: /Tap/ }).click();
-  await expect(log.getByRole('listitem').last()).toHaveText('CC 93 = 127 → Tap Tempo');
-  await tempo.getByRole('button', { name: /Tap/ }).click();
-  await expect(tempo.getByLabel('BPM')).not.toHaveText(/—/);
-
-  await tempo.getByLabel('L Subdivision').selectOption({ label: 'half' });
-  await expect(log.getByRole('listitem').last()).toHaveText('CC 53 = 9 → L Subdivision');
-
-  await tempo.getByRole('button', { name: /Ramping/ }).click();
-  await expect(log.getByRole('listitem').last()).toHaveText('CC 52 = 127 → Ramping');
 
   const sweep = dips.getByRole('switch', { name: 'Sweep' });
   await expect(sweep).toContainText('Sweep B');
   await sweep.click();
   await expect(sweep).toContainText('Sweep T');
   await expect(log.getByRole('listitem').last()).toHaveText('CC 67 = 127 → Sweep');
-
-  await dips.getByRole('switch', { name: 'Unsync' }).click();
-  await expect(tempo.getByText('L/R unsynced')).toBeVisible();
 });

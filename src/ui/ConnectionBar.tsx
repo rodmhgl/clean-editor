@@ -28,7 +28,7 @@ export function ConnectionBar() {
     inputId,
     editor: {
       global: { midiChannel },
-      sync: { status: syncStatus },
+      sync: syncStatus,
     },
     autoSendAll,
     sendingAll,
@@ -91,7 +91,7 @@ export function ConnectionBar() {
         <select
           aria-label="MIDI input"
           value={inputId ?? ''}
-          title="Pass-through: messages from this input on the pedal’s MIDI channel go on to the pedal and update the editor. MIDI clock always does."
+          title="Pass-through: messages from this input on the pedal’s MIDI channel go on to the pedal and update the editor."
           onChange={(e) => setInput(e.target.value || null)}
         >
           <option value="">No input</option>

@@ -11,8 +11,8 @@ import { ChannelPanel } from './panels/ChannelPanel';
 import { DipPanel } from './panels/DipPanel';
 import { GlobalSettingsPanel } from './panels/GlobalSettingsPanel';
 import { HiddenOptionsPanel } from './panels/HiddenOptionsPanel';
+import { PerformancePanel } from './panels/PerformancePanel';
 import { RoutingPanel } from './panels/RoutingPanel';
-import { TempoPanel } from './panels/TempoPanel';
 import { SlotRail } from './SlotRail';
 import { useShortcuts } from './useShortcuts';
 import { VirtualPedalView } from './VirtualPedalView';
@@ -21,7 +21,6 @@ import { VirtualPedalView } from './VirtualPedalView';
 export function App() {
   const working = useEditorStore((s) => s.editor.working);
   const performance = useEditorStore((s) => s.editor.performance);
-  const unknownModes = useEditorStore((s) => s.editor.sync.unknownModes);
   const setParam = useEditorStore((s) => s.setParam);
   const channelProps = { state: working, performance, setParam };
   const theme = useSettingsStore((s) => s.theme);
@@ -40,7 +39,7 @@ export function App() {
         <main className="main-column">
           <WebMidiNote />
           <section className="console" aria-label="Editor">
-            <ChannelPanel channel="L" modeUnknown={unknownModes.L} {...channelProps} />
+            <ChannelPanel channel="L" {...channelProps} />
             <div className="centre-column">
               <RoutingPanel state={working} setParam={setParam} />
               <div className="card mix-card">
@@ -48,9 +47,9 @@ export function App() {
                 <Knob param={PARAMS.blend} value={working.blend} size="medium" onChange={(v) => setParam('blend', v)} />
               </div>
               <HiddenOptionsPanel state={working} setParam={setParam} />
-              <TempoPanel />
+              <PerformancePanel />
             </div>
-            <ChannelPanel channel="R" modeUnknown={unknownModes.R} {...channelProps} />
+            <ChannelPanel channel="R" {...channelProps} />
           </section>
           <DipPanel state={working} setParam={setParam} />
           <GlobalSettingsPanel />

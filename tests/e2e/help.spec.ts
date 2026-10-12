@@ -32,7 +32,7 @@ test('hovering a control shows its name, CC, value and meaning, following the Ef
   await expect(tip).toHaveCount(0);
 });
 
-test('Help opens from the top bar and with ?, and the Effect browser covers all 12 Effects', async ({ page }) => {
+test('Help opens from the top bar and with ?', async ({ page }) => {
   await page.goto('/');
   const drawer = page.getByRole('complementary', { name: 'Data' });
   const helpButton = page.getByRole('button', { name: 'Help ?' });
@@ -40,13 +40,6 @@ test('Help opens from the top bar and with ?, and the Effect browser covers all 
   await page.locator('body').press('?');
   await expect(helpButton).toHaveAttribute('aria-expanded', 'true');
   await expect(drawer.getByRole('tab', { name: 'Help' })).toHaveAttribute('aria-selected', 'true');
-
-  const browser = drawer.getByRole('region', { name: 'Effect browser' });
-  await expect(browser.getByRole('article')).toHaveCount(12);
-  const tapeEcho = browser.getByRole('article', { name: '4A Tape Echo' });
-  for (const term of ['TIME · Delay time', 'MODIFY · Feedback', 'ALT · Stability', 'Hold · Infinite']) {
-    await expect(tapeEcho.getByRole('term').filter({ hasText: term })).toHaveCount(1);
-  }
 
   await page.locator('body').press('?');
   await expect(helpButton).toHaveAttribute('aria-expanded', 'false');
@@ -58,7 +51,6 @@ test('the Getting connected guide runs the MIDI channel wizard and switches to t
   await page.goto('/');
   await page.getByRole('button', { name: 'Help ?' }).click();
   const drawer = page.getByRole('complementary', { name: 'Data' });
-  await drawer.getByRole('button', { name: 'Getting connected' }).click();
   const guide = drawer.getByRole('region', { name: 'Getting connected' });
 
   await expect(guide.getByRole('heading', { name: 'Troubleshooting with the Virtual Pedal' })).toBeVisible();

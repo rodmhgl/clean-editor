@@ -28,10 +28,6 @@ test('the editor works from the keyboard alone', async ({ page }) => {
   const drawer = page.getByRole('complementary', { name: 'Data' });
   const lastSent = log.getByRole('listitem').last();
 
-  // Space taps while nothing is focused.
-  await page.keyboard.press('Space');
-  await expect(lastSent).toHaveText('CC 93 = 127 → Tap Tempo');
-
   // 1–6 set the toggle positions, and never a Swap dip.
   await page.keyboard.press('3');
   await expect(lastSent).toHaveText('CC 21 = 3 → L Mode toggle → Mode 3');
@@ -60,9 +56,6 @@ test('the editor works from the keyboard alone', async ({ page }) => {
 
   await page.keyboard.press('Control+E');
   await expect(connection.getByLabel('Sync Status')).toHaveText('In Sync');
-  await page.keyboard.press('Control+R');
-  await expect(lastSent).toHaveText('CC 114 = 127 → Random Both Modes');
-  await expect(connection.getByLabel('Sync Status')).toHaveText('Unknown');
 
   // ? opens Help; Escape closes the drawer and hands focus back to the Data button.
   await page.keyboard.press('?');
@@ -113,9 +106,9 @@ test('Ctrl+S saves to the Working State’s Preset, asking for a name the first 
 test('shortcuts leave text fields and dropdowns alone', async ({ page }) => {
   await open(page);
   const log = page.getByRole('region', { name: 'Virtual Pedal' }).getByRole('log');
-  const subdivision = page.getByRole('combobox', { name: 'L Subdivision' });
+  const input = page.getByRole('combobox', { name: 'MIDI input' });
 
-  await subdivision.focus();
+  await input.focus();
   await page.keyboard.press('3');
   await page.keyboard.press('?');
   await expect(log.getByText(/L Mode toggle/)).toHaveCount(0);
