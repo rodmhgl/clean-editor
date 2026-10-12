@@ -93,7 +93,7 @@ test.describe('with a Library folder', () => {
     const download = page.waitForEvent('download');
     await drawer.getByRole('button', { name: 'Export Bundle' }).click();
     const bundle = await download;
-    expect(bundle.suggestedFilename()).toMatch(/^my-presets-\d{4}-\d{2}-\d{2}\.lfbundle\.json$/);
+    expect(bundle.suggestedFilename()).toMatch(/^my-presets-\d{4}-\d{2}-\d{2}\.cleanbundle\.json$/);
     const bundlePath = await bundle.path();
 
     for (const name of ['Ambience', 'Echo']) {
@@ -125,5 +125,26 @@ test.describe('with a Library folder', () => {
     await expect(names).toHaveText(['Ambience', 'Echo']);
     // The Working State still holds the edit, now modified from the replaced Preset.
     await expect(workingState).toHaveText('Echo •');
+  });
+
+  test('a Lost+Found Preset is refused, not imported as a Clean one', async ({ page }) => {
+    await page.goto('/');
+    const drawer = await openLibrary(page);
+    await drawer.getByRole('button', { name: 'Choose folder…' }).click();
+
+    const file = { format: 'lost-found-preset', schemaVersion: 1, id: 'lf-1', name: 'Shimmer', params: {} };
+    await drawer.getByLabel('Import Preset or Bundle files').setInputFiles({
+      name: 'shimmer.lfpreset.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(file)),
+    });
+
+    const report = drawer.getByRole('status', { name: 'Import' });
+    await expect(report).toContainText('0 added');
+    await report.getByText('1 import problem').click();
+    await expect(report).toContainText(
+      'shimmer.lfpreset.json: This is a Lost+Found Preset, open it in the Lost+Found editor',
+    );
+    await expect(drawer.getByRole('list', { name: 'Presets' }).getByRole('button', { name: /^Recall/ })).toHaveCount(0);
   });
 });

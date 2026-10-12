@@ -27,7 +27,7 @@ describe('serializePreset', () => {
       'modifiedAt',
       'params',
     ]);
-    expect(file.format).toBe('lost-found-preset');
+    expect(file.format).toBe('clean-preset');
     expect(file.schemaVersion).toBe(1);
     expect(typeof file.appVersion).toBe('string');
     expect(Object.keys(file.params).slice(0, 6)).toEqual(['dynamics', 'sensitivity', 'wet', 'attack', 'eq', 'dry']);
@@ -40,7 +40,7 @@ describe('serializePreset', () => {
   it('is 2-space JSON with a trailing newline, so an unchanged Preset writes an identical file', () => {
     const text = serializePreset(shimmer);
     expect(text.endsWith('}\n')).toBe(true);
-    expect(text).toContain('\n  "format": "lost-found-preset",\n');
+    expect(text).toContain('\n  "format": "clean-preset",\n');
     expect(serializePreset(shimmer)).toBe(text);
   });
 });
@@ -56,15 +56,22 @@ describe('parsePreset rejects', () => {
   const parse = (file: unknown) => parsePreset(JSON.stringify(file));
 
   it.each([
-    ['broken JSON', '{"format": "lost-found-preset",'],
+    ['broken JSON', '{"format": "clean-preset",'],
     ['a JSON value that is not an object', '[1, 2]'],
   ])('%s', (_, text) => {
     expect(parsePreset(text)).toEqual({ ok: false, error: 'Not a Preset file' });
   });
 
   it('a file whose format is not a Preset, whatever its extension', () => {
-    expect(parse({ ...valid(), format: 'lost-found-bundle' })).toEqual({ ok: false, error: 'Not a Preset file' });
+    expect(parse({ ...valid(), format: 'clean-bundle' })).toEqual({ ok: false, error: 'Not a Preset file' });
     expect(parse({ ...valid(), format: undefined })).toEqual({ ok: false, error: 'Not a Preset file' });
+  });
+
+  it.each([
+    ['lost-found-preset', 'This is a Lost+Found Preset, open it in the Lost+Found editor'],
+    ['lost-found-bundle', 'This is a Lost+Found Bundle, open it in the Lost+Found editor'],
+  ])('a %s file, naming the pedal it belongs to', (format, error) => {
+    expect(parse({ ...valid(), format })).toEqual({ ok: false, error });
   });
 
   it.each(['id', 'name', 'schemaVersion'])('a file missing its %s', (field) => {
@@ -165,7 +172,7 @@ describe('Bundles', () => {
     const file = JSON.parse(serializeBundle('My Presets', [shimmer, tape], '2026-10-07T09:00:00.000Z'));
 
     expect(Object.keys(file)).toEqual(['format', 'schemaVersion', 'appVersion', 'name', 'exportedAt', 'presets']);
-    expect(file).toMatchObject({ format: 'lost-found-bundle', schemaVersion: 1, name: 'My Presets' });
+    expect(file).toMatchObject({ format: 'clean-bundle', schemaVersion: 1, name: 'My Presets' });
     expect(file.exportedAt).toBe('2026-10-07T09:00:00.000Z');
     expect(file.presets).toEqual([JSON.parse(serializePreset(shimmer)), JSON.parse(serializePreset(tape))]);
     expect(file).not.toHaveProperty('id');
@@ -196,16 +203,37 @@ describe('Bundles', () => {
     });
   });
 
+  it('skips a Lost+Found Preset inside a Bundle, naming the pedal it belongs to', () => {
+    const file = JSON.parse(serializeBundle('My Presets', [shimmer, tape], '2026-10-07T09:00:00.000Z'));
+    file.presets[1].format = 'lost-found-preset';
+
+    expect(parseLibraryFile(JSON.stringify(file))).toEqual({
+      ok: true,
+      presets: [shimmer],
+      problems: ['Preset 2: This is a Lost+Found Preset, open it in the Lost+Found editor'],
+    });
+  });
+
   it.each([
     ['broken JSON', '{', 'Not a Preset or Bundle file'],
     ['another format', JSON.stringify({ format: 'something-else' }), 'Not a Preset or Bundle file'],
-    ['a Bundle with no presets list', JSON.stringify({ format: 'lost-found-bundle', schemaVersion: 1 }), 'Missing presets'],
+    ['a Bundle with no presets list', JSON.stringify({ format: 'clean-bundle', schemaVersion: 1 }), 'Missing presets'],
     [
       'a Bundle made by a newer version',
-      JSON.stringify({ format: 'lost-found-bundle', schemaVersion: 2, presets: [] }),
+      JSON.stringify({ format: 'clean-bundle', schemaVersion: 2, presets: [] }),
       'Made by a newer version of the editor, please update',
     ],
-    ['a broken Preset file', JSON.stringify({ format: 'lost-found-preset', schemaVersion: 1 }), 'Missing id'],
+    ['a broken Preset file', JSON.stringify({ format: 'clean-preset', schemaVersion: 1 }), 'Missing id'],
+    [
+      'a Lost+Found Preset',
+      JSON.stringify({ format: 'lost-found-preset', schemaVersion: 1 }),
+      'This is a Lost+Found Preset, open it in the Lost+Found editor',
+    ],
+    [
+      'a Lost+Found Bundle',
+      JSON.stringify({ format: 'lost-found-bundle', schemaVersion: 1, presets: [] }),
+      'This is a Lost+Found Bundle, open it in the Lost+Found editor',
+    ],
   ])('rejects %s', (_, text, error) => {
     expect(parseLibraryFile(text)).toEqual({ ok: false, error });
   });
