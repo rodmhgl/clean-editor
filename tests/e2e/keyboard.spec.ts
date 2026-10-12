@@ -28,11 +28,9 @@ test('the editor works from the keyboard alone', async ({ page }) => {
   const drawer = page.getByRole('complementary', { name: 'Data' });
   const lastSent = log.getByRole('listitem').last();
 
-  // Ctrl+H reaches the Hidden Options; knobs move with the arrow keys and Tab moves on.
+  // Ctrl+H reaches the Hidden Options, at Gate Release; knobs move with the arrow keys.
   await page.keyboard.press('Control+H');
   const hidden = editor.getByRole('region', { name: 'Hidden Options' });
-  await expect(hidden.getByRole('slider', { name: 'Ramp Speed' })).toBeFocused();
-  await page.keyboard.press('Tab');
   const gateRelease = hidden.getByRole('slider', { name: 'Gate Release' });
   await expect(gateRelease).toBeFocused();
   await page.keyboard.press('ArrowUp');

@@ -530,16 +530,27 @@ button:disabled {
 
 /* ── Hidden Options ─────────────────────────────────────────────────── */
 
-.hidden-options-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
+/* The main panel's 3×3 grid, with Ramp Speed in a fourth column beside it. */
+.hidden-options-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  /* A small knob's label sits beside it, so the discs line up only from the left. */
+  justify-items: start;
+  align-items: start;
   gap: 14px;
   margin-top: 12px;
 }
 
-.hidden-options-controls > .toggle3 {
-  min-width: 180px;
+.hidden-options-grid > .toggle3 {
+  justify-self: stretch;
+}
+
+.hidden-options-aside {
+  grid-column: 4;
+  grid-row: 1 / span 3;
+  align-self: stretch;
+  padding-left: 14px;
+  border-left: 1px solid var(--rule-light);
 }
 
 /* ── Footswitches and hold buttons ─────────────────────────────────── */
