@@ -282,6 +282,7 @@ The layout follows the pedal's geometry, not its graphics:
 - **Preset contents:** every `scope: 'preset'` param, which is all knobs, toggles, Hidden Options (with Ramp Speed), dips, Bypass and Swell.
 - **Library list:** name, notes and dates. There's no Effect summary or Effect filter. A short summary replaces it, built from the active Customize dips in bank order (e.g. "Spread · Swell Aux · Dusty"), and left out when none is on.
 - **Files (ADR 0002):** `*.cleanpreset.json` with `format: "clean-preset"`, and `*.cleanbundle.json` with `format: "clean-bundle"`. `schemaVersion` starts at 1.
+- **Factory Presets:** Factory Left and Factory Right (the pedal's factory Toggle Slots) are built in, from `src/presets/`. The Library always lists them under "Factory", even before a folder is chosen. They are read-only: Recall, Export and Duplicate (into the Library) only. Save on one asks for Save As. They aren't files in the Library or in its Bundle. An imported copy that matches is skipped; a changed one is added as a new Preset. Slots 1 and 2 stay Unknown until the editor stores to them, since the user may have overwritten them.
 - **Wrong-pedal files:** a file with any other `format` is refused, never loaded best-effort. A `lost-found-*` format gets the message "This is a Lost+Found Preset, open it in the Lost+Found editor" (or "…Lost+Found Bundle…" for a Bundle).
 
 ### 5.7 Slots and Slot Map

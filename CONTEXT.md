@@ -55,6 +55,9 @@ _Avoid_: Patch, program; never use for a pedal memory location
 **Library**:
 The user's collection of Presets, stored as Preset files in a folder the user chooses, or in the browser's storage.
 
+**Factory Preset**:
+One of the two Presets built into the editor: Factory Left and Factory Right, the presets the pedal ships with in Slots 2 and 1. Listed in every Library, read-only: they can be recalled, stored, exported and duplicated, but not saved over, renamed or deleted. Recalling Slot 1 or 2 doesn't assume they still hold them.
+
 **Bundle**:
 A single file carrying full copies of several Presets, for sharing or backup. Holds no Slot numbers.
 _Avoid_: Bank, set list
