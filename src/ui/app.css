@@ -1597,6 +1597,15 @@ button:disabled {
   padding-left: 16px;
 }
 
+/* Like .settings-heading, closer to its list. */
+.preset-group {
+  margin: 8px 0 0;
+  font: 700 11px var(--font-sans);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
 .preset-list {
   margin: 0;
   padding: 0;

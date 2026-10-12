@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createVirtualPedal, type VirtualPedal } from '../midi/transport/virtual';
+import { FACTORY_PRESETS } from '../model/factoryPresets';
 import { parseLibraryFile, parsePreset, serializeBundle, serializePreset, type Preset } from '../model/schema';
 import { defaultWorkingState } from '../model/state';
 import { createEditorStore } from './editorStore';
@@ -109,6 +110,8 @@ function setup(folder: PickedFolder) {
   library = createLibraryStore(editor, deps(folder));
   return library.getState().pickFolder();
 }
+
+const [factoryLeft, factoryRight] = FACTORY_PRESETS as [Preset, Preset];
 
 beforeEach(() => {
   virtualPedal = createVirtualPedal();
@@ -917,5 +920,90 @@ describe('the backup reminder', () => {
 
     await setup(memoryFolder({ 'a.json': serializePreset(preset('A')) }).folder);
     expect(backupDue(library.getState(), at(0))).toBe(false);
+  });
+});
+
+describe('the Factory Presets', () => {
+  it('recall like any Preset, even before a Library is open', async () => {
+    library = createLibraryStore(editor, deps(null));
+
+    await library.getState().recall(factoryRight.id);
+
+    expect(editor.getState().editor.working).toEqual(factoryRight.params);
+    expect(virtualPedal.getSnapshot().state).toMatchObject({ dynamics: 52, wet: 81, mode: 3 });
+    expect(workingLabel()).toBe('Factory Right');
+  });
+
+  it('are not files in the Library, and not in its Bundle', async () => {
+    const { folder, files } = memoryFolder();
+    await setup(folder);
+    await library.getState().recall(factoryLeft.id);
+
+    library.getState().exportBundle();
+
+    expect(files).toEqual({});
+    expect(library.getState().presets).toEqual([]);
+    expect(parseLibraryFile(downloads[0]!.text)).toMatchObject({ ok: true, presets: [] });
+  });
+
+  it('can’t be saved over, renamed or deleted', async () => {
+    const { folder, files } = memoryFolder();
+    await setup(folder);
+    await library.getState().recall(factoryLeft.id);
+    editor.getState().setParam('sensitivity', 10);
+
+    expect(await library.getState().save()).toBe(false);
+    await expect(library.getState().rename(factoryLeft.id, 'Mine')).rejects.toThrow('Factory Presets can’t be changed');
+    await expect(library.getState().deletePreset(factoryLeft.id)).rejects.toThrow('Factory Presets can’t be changed');
+    expect(files).toEqual({});
+    expect(FACTORY_PRESETS[0]).toBe(factoryLeft);
+    expect(factoryLeft.name).toBe('Factory Left');
+  });
+
+  it('duplicate into an editable Preset in the Library', async () => {
+    const { folder, files } = memoryFolder();
+    await setup(folder);
+
+    await library.getState().duplicate(factoryLeft.id);
+
+    expect(presetIn(files, 'factory-left-copy.cleanpreset.json')).toMatchObject({
+      id: 'new-1',
+      name: 'Factory Left copy',
+      params: factoryLeft.params,
+    });
+  });
+
+  it('export as their own Preset files', async () => {
+    library = createLibraryStore(editor, deps(null));
+
+    library.getState().exportPreset(factoryRight.id);
+
+    expect(downloads).toEqual([{ fileName: 'factory-right.cleanpreset.json', text: serializePreset(factoryRight) }]);
+  });
+
+  it('stay linked to a Slot stored from them', async () => {
+    await setup(memoryFolder().folder);
+    await library.getState().recall(factoryLeft.id);
+    await library.getState().storeSlot(9);
+    await library.getState().newWorkingState();
+
+    library.getState().recallSlot(9);
+
+    expect(library.getState().source).toEqual({ presetId: factoryLeft.id, name: 'Factory Left', params: factoryLeft.params });
+  });
+
+  it('on Import, skip an identical copy and add a changed one as a new Preset', async () => {
+    const { folder } = memoryFolder();
+    await setup(folder);
+    const changed = { ...factoryRight, params: { ...factoryRight.params, dry: 90 } };
+
+    await library.getState().importFiles([
+      importFile('factory-left.cleanpreset.json', serializePreset(factoryLeft)),
+      importFile('tweaked.cleanpreset.json', serializePreset(changed)),
+    ]);
+
+    expect(library.getState().importReport).toEqual({ added: 0, replaced: 0, keptBoth: 1, skipped: 1, problems: [] });
+    expect(library.getState().presets.map((p) => [p.preset.id, p.preset.params.dry])).toEqual([['new-1', 90]]);
+    expect(library.getState().conflicts).toEqual([]);
   });
 });

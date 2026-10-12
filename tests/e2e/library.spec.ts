@@ -108,3 +108,29 @@ test('Rename, Duplicate and Delete change the Library folder', async ({ page }) 
   await expect(presets.getByRole('button', { name: /^Recall/ })).toHaveText(['Glass Choir']);
   expect(await listFiles(page)).toEqual(['glass-choir.cleanpreset.json']);
 });
+
+test('the Factory Presets are listed before any folder is chosen, and recall and duplicate', async ({ page }) => {
+  await page.goto('/');
+  const workingState = page.getByRole('banner', { name: 'Connection' }).getByLabel('Working State');
+  const pedal = page.getByRole('region', { name: 'Virtual Pedal' });
+  const drawer = page.getByRole('complementary', { name: 'Data' });
+  const factory = drawer.getByRole('list', { name: 'Factory', exact: true });
+
+  await page.getByRole('button', { name: /^Data/ }).click();
+  await drawer.getByRole('tab', { name: 'Library' }).click();
+  await expect(factory.getByRole('button', { name: /^Recall / })).toHaveText(['Factory Left', 'Factory Right']);
+  await expect(factory.getByRole('button', { name: 'Duplicate Factory Left' })).toBeDisabled();
+  await expect(factory.getByRole('button', { name: 'Rename Factory Left' })).toHaveCount(0);
+  await expect(factory.getByRole('button', { name: 'Delete Factory Left' })).toHaveCount(0);
+
+  await factory.getByRole('button', { name: 'Recall Factory Right' }).click();
+  await expect(workingState).toContainText('Factory Right');
+  await expect(pedal.getByLabel('Mode')).toHaveText('Modulated');
+
+  await drawer.getByRole('button', { name: 'Choose folder…' }).click();
+  await factory.getByRole('button', { name: 'Duplicate Factory Left' }).click();
+  await expect(drawer.getByRole('list', { name: 'Presets' }).getByRole('button', { name: /^Recall / })).toHaveText([
+    'Factory Left copy',
+  ]);
+  expect(await listFiles(page)).toEqual(['factory-left-copy.cleanpreset.json']);
+});
