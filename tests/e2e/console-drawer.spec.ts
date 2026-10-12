@@ -47,10 +47,10 @@ test('the Parameters table edits values and ramp target dips', async ({ page }) 
   const log = page.getByRole('region', { name: 'Virtual Pedal' }).getByRole('log');
 
   await drawer.getByRole('slider', { name: 'Envelope Balance' }).press('PageUp');
-  await expect(log.getByRole('listitem').last()).toHaveText('CC 28 = 23 → Envelope Balance');
+  await expect(log.getByRole('listitem').last()).toHaveText('CC 28 = 10 → Envelope Balance');
   await expect(page.getByRole('region', { name: 'Hidden Options' }).getByRole('slider', { name: 'Envelope Balance' })).toHaveAttribute(
     'aria-valuenow',
-    '23',
+    '10',
   );
 
   await drawer.getByRole('checkbox', { name: 'Attack target' }).check();

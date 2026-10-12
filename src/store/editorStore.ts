@@ -78,6 +78,11 @@ type EditorStore = {
   /** Sends PC 0: the pedal follows its physical controls, which the editor can't read. Clears the undo history. */
   goLive(): void;
   /**
+   * Sends Factory Reset (CC 56): the Hidden Options go back to their defaults on the pedal and in the Working State.
+   * Slots are untouched. The UI confirms first. Clears the undo history; Possibly Stale.
+   */
+  factoryReset(): void;
+  /**
    * The MIDI channel wizard's power-up step is done by hand on a real pedal. The Virtual Pedal has no power
    * lead to pull, so this simulates it there.
    */
@@ -251,6 +256,9 @@ export function createEditorStore(virtualPedal: VirtualPedal, deps: EditorDeps =
       },
       goLive() {
         apply({ type: 'live' });
+      },
+      factoryReset() {
+        apply({ type: 'factoryReset' });
       },
       pedalPoweredUpForMidiChannel() {
         if (get().isOutputVirtual()) virtualPedal.powerUpHoldingBothFootswitches();

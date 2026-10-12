@@ -41,7 +41,7 @@
 - Dry Kill
 - the Routing diagram
 
-**Δ L+F, deferred:** Factory Reset (CC 56). It stays out of v1 until hardware check #2 tells us what it erases.
+**Δ L+F, changed:** Factory Reset (CC 56) only puts the Live Hidden Options back to their defaults. Saved Slots are untouched, so the Slot Map stays (§5.2, §5.5).
 
 ---
 
@@ -98,7 +98,7 @@ An envelope follower drives the compressor. It follows either the input or the 1
 
 - **Bypass** (right): taps engage/bypass the pedal. Holding it on the pedal = **Dynamics Max** (maxes out sag).
 - **AUX** (left): engages **Swell**, which is green on the left LED. It's momentary unless the Latch dip is on. With the Swell Aux dip off it's a **Dynamic** swell (swells in above the Sensitivity threshold and out below it). With Swell Aux on it's a **Manual** swell: holding mutes, releasing swells in, and a tap triggers one swell.
-- Both footswitch states (Bypass, Swell) are stored in a Preset. Dynamics Max is a Performance Control (hardware check #6).
+- Both footswitch states (Bypass, Swell) are stored in a Preset. Recalling a Slot restores both. PC 0 (Live) restores the last Live footswitch states. Dynamics Max is a Performance Control.
 
 ### 3.5 Hidden Options
 
@@ -113,10 +113,10 @@ On the pedal, these are reached by holding both footswitches. Each one lives und
 | Envelope Balance | EQ | less → more low-cut on the control signal (not audible as filtering) |
 | Swell Out | Dry | 100 ms → 4 s |
 | Envelope Type | Release toggle | Analog · Combo (Analog attack, Adaptive release) · Adaptive |
-| Shifty Response | Mode toggle (assumed; hardware check #3) | ASR · Envelope. Only affects the Shifty EQ mode |
+| Shifty Response | none: MIDI only | ASR · Envelope. Only affects the Shifty EQ mode |
 | Spread Routing | Physics toggle | EQ · Both · Volume (compressor and swell) |
 
-All Hidden Options are stored per Preset (hardware check #5). The pedal's own Hidden Options reset (flipping the preset toggle) is not exposed.
+All Hidden Options are saved with a Slot and stored per Preset. The pedal's own Hidden Options reset (flipping the preset toggle) is not exposed.
 
 ### 3.6 Dip switches, ramping and expression
 
@@ -154,7 +154,7 @@ Input only, over ¼" TRS. Default MIDI channel **2** (1–16, set in Global Sett
 | EQ | 18 | 64 (noon detent) |
 | Dry | 19 | 77 |
 
-The defaults are the manual's "safe space" setting, read by eye (hardware check #8).
+The defaults are the manual's "safe space" setting, read by eye.
 
 ### 4.2 Toggles
 
@@ -173,13 +173,13 @@ The defaults are the manual's "safe space" setting, read by eye (hardware check 
 | Gate Threshold | 25 | 0–127 | 26 |
 | Swell In | 26 | 0–127 | 64 |
 | User Release | 27 | 0–127 | 64 |
-| Envelope Balance | 28 | 0–127 | 13 |
+| Envelope Balance | 28 | 0–127 | 0 |
 | Swell Out | 29 | 0–127 | 64 |
 | Envelope Type | 31 | toggle: Analog / Combo / Adaptive | 1 |
-| Shifty Response | 32 | enum: ASR = 0, Envelope = 3 | 0 |
+| Shifty Response | 32 | enum: ASR = 0, Envelope = 3 | 3 |
 | Spread Routing | 33 | toggle: EQ / Both / Volume | 2 |
 
-The MIDI manual calls these Noise Gate Release, Noise Gate Sens, Balance Filter and Envelope Mode (Hybrid = Combo). Use the CONTEXT.md names. Ramp Speed is grouped with the Hidden Options, as it is in Lost+Found. Defaults: hardware check #8. Shifty Response value 2: hardware check #3.
+The MIDI manual calls these Noise Gate Release, Noise Gate Sens, Balance Filter and Envelope Mode (Hybrid = Combo). Use the CONTEXT.md names. Ramp Speed is grouped with the Hidden Options, as it is in Lost+Found. The defaults come from MIDI dumps of the pedal; Ramp Speed's 64 is assumed, as the factory Slots don't set it. Shifty Response value 2 appears unused, so the pedal's ≥1 = Envelope reading is kept.
 
 ### 4.4 Footswitches
 
@@ -188,7 +188,7 @@ The MIDI manual calls these Noise Gate Release, Noise Gate Sens, Balance Filter 
 | Bypass | 102 | 0 bypassed / ≥1 engaged | preset (default engaged) |
 | Swell | 103 | 0 off / ≥1 on | preset (default off) |
 | Alt Menu (= holding both switches) | 104 | 0 exit / ≥1 enter | never sent by the editor. Raw MIDI panel only |
-| Swell (alternate) | 105 | 0 off / ≥1 on | decoded as AUX hold in Pass-through. Never sent (hardware check #4) |
+| Swell (alternate) | 105 | 0 off / ≥1 on | AUX hold (CC 103 is AUX press). Decoded in Pass-through. Never sent |
 | Dynamics Max (= holding right switch) | 106 | 0 off / ≥1 on | performance |
 
 ### 4.5 Dip switches (0 off / ≥1 on)
@@ -211,17 +211,17 @@ CC numbers run left→right looking down at the pedal.
 | Function | CC | Value | Scope |
 | --- | --- | --- | --- |
 | Ramping on/off | 52 | 0 off / ≥1 on (UI "Ramping": ON sends 127) | performance |
-| Factory Reset | 56 | any | **not in v1** |
+| Factory Reset | 56 | any (editor sends 127) | resets the Live Hidden Options (not Ramp Speed); Slots untouched |
 | Expression (EOM) | 100 | 0–127 | performance |
 | Save to Slot | 111 | value = Slot # (1–122) | — |
 
-Lost+Found measured CC 52's polarity on hardware as inverted (0 = ramping on). The Clean manual says the reverse. Confirm which it is (hardware check #9).
+Lost+Found measured CC 52's polarity on hardware as inverted (0 = ramping on). On Clean it is as the manual says: 0 = off, ≥1 = on.
 
 ### 4.7 Program Change & Slots
 
-- **122 Slots.** Slots 1–2 are the Toggle Slots and ship with factory presets (hardware check #7).
+- **122 Slots.** Slots 1–2 are the Toggle Slots and ship with factory presets (contents in docs/hardware-checks.md #7).
 - **Recall:** PC n. An empty Slot recalls nothing. **PC 0** = Live.
-- **Save:** CC 111 = n. The editor sends Send All first, then CC 111 (hardware check #1). The manual's other save path (PC while holding both footswitches) isn't usable from the editor.
+- **Save:** CC 111 = n. The editor sends Send All first, then CC 111, which saves without the Alt Menu or held footswitches. The manual's other save path (PC while holding both footswitches) isn't usable from the editor.
 - **Set pedal MIDI channel:** power up holding both footswitches. The pedal adopts the MIDI channel of the first PC or CC it receives. The wizard is the same as Lost+Found's: it sends PC 0 on the chosen MIDI channel.
 - No SysEx, dump, clock or MIDI out/thru.
 
@@ -241,10 +241,10 @@ Only the differences from Lost+Found §5 are listed here. Everything else carrie
 | Status | Entered when |
 | --- | --- |
 | **In Sync** | After Send All, or after recalling a Slot the Slot Map has an entry for |
-| **Possibly Stale** | On launch or reconnect, after going Live (PC 0, including the MIDI channel wizard), and while a recalled Preset or New is being sent |
+| **Possibly Stale** | On launch or reconnect, after going Live (PC 0, including the MIDI channel wizard), after a Factory Reset, and while a recalled Preset or New is being sent |
 | **Unknown** | After recalling a Slot with no Slot Map entry, including the factory Slots 1 and 2 until the editor stores to them |
 
-**Δ L+F:** there are no Random triggers, no "Mode: unknown" display and no Factory Reset row.
+**Δ L+F:** there are no Random triggers and no "Mode: unknown" display. Factory Reset keeps the Slot Map, as it leaves Slots untouched. The factory Slots 1 and 2 stay Unknown: the user may have overwritten them.
 
 ### 5.3 Virtual Pedal
 
@@ -275,7 +275,7 @@ The layout follows the pedal's geometry, not its graphics:
 - **Hidden Options panel:** the same 3×3 grid as the main panel, so each Hidden Option sits where its host control does. Ramp Speed sits beside the grid. Envelope Balance has no noon detent.
 - **Help for Sensitivity and Ramp Speed** explains that the physical Sensitivity knob doubles as ramp speed while ramping.
 - **Dip panel:** two banks of 8, grouped "Ramp / Expression targets" and "Customize".
-- **Global Settings:** MIDI channel only.
+- **Global Settings:** the MIDI channel, and a **Factory Reset…** button. It confirms first, then sends CC 56 and puts the Working State's Hidden Options back to their defaults (Ramp Speed stays). It clears the undo history and makes the Sync Status Possibly Stale, since the editor can't tell whether it changed a recalled Slot's sound. The Raw MIDI panel keeps its CC 56 guard.
 
 ### 5.6 Presets and Library
 

@@ -132,8 +132,8 @@ test('toggles, Hidden Options and footswitches are decoded by name', async ({ pa
   await expect(last).toHaveText('CC 22 = 1 → Mode → Shifty');
   await expect(pedal.getByLabel('Mode')).toHaveText('Shifty');
 
-  await hidden.getByRole('group', { name: 'Shifty Response' }).getByRole('radio', { name: 'Envelope' }).check();
-  await expect(last).toHaveText('CC 32 = 3 → Shifty Response → Envelope');
+  await hidden.getByRole('group', { name: 'Shifty Response' }).getByRole('radio', { name: 'ASR' }).check();
+  await expect(last).toHaveText('CC 32 = 0 → Shifty Response → ASR');
   await hidden.getByRole('group', { name: 'Envelope Type' }).getByRole('radio', { name: 'Combo' }).check();
   await expect(last).toHaveText('CC 31 = 2 → Envelope Type → Combo');
   await hidden.getByRole('group', { name: 'Spread Routing' }).getByRole('radio', { name: 'Volume' }).check();

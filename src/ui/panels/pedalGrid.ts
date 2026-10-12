@@ -9,7 +9,7 @@ export const PEDAL_GRID = [
 
 type HostId = (typeof PEDAL_GRID)[number][number];
 
-/** The Hidden Option each control hosts (SPEC.md §3.5); Shifty Response's host is hardware check #3. */
+/** The Hidden Option each control hosts (SPEC.md §3.5). Shifty Response has no host on the pedal (MIDI only), so it sits under the Mode it affects. */
 const HIDDEN_UNDER = {
   dynamics: 'gateRelease',
   sensitivity: 'gateThreshold',

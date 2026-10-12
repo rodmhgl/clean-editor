@@ -142,11 +142,11 @@ test('the Virtual Pedal log notes what dips and Shifty Response do', async ({ pa
 
   // Mode starts in Manual, so Shifty Response does nothing yet.
   const shiftyResponse = editor.getByRole('group', { name: /Shifty Response/ });
-  await shiftyResponse.getByRole('radio', { name: 'Envelope' }).check();
+  await shiftyResponse.getByRole('radio', { name: 'ASR' }).check();
   await expect(last).toHaveText(
-    'CC 32 = 3 → Shifty Response → Envelope · Shifty Response has no effect outside the Shifty EQ mode (unverified)',
+    'CC 32 = 0 → Shifty Response → ASR · Shifty Response has no effect outside the Shifty EQ mode (unverified)',
   );
   await editor.getByRole('group', { name: 'Mode' }).getByRole('radio', { name: 'Shifty' }).check();
-  await shiftyResponse.getByRole('radio', { name: 'ASR' }).check();
-  await expect(last).toHaveText('CC 32 = 0 → Shifty Response → ASR');
+  await shiftyResponse.getByRole('radio', { name: 'Envelope' }).check();
+  await expect(last).toHaveText('CC 32 = 3 → Shifty Response → Envelope');
 });
