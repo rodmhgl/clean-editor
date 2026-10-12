@@ -285,6 +285,15 @@ describe('Slots', () => {
     expect(result.state.history).toEqual(EMPTY_HISTORY);
   });
 
+  it('recalling a factory Toggle Slot is Unknown until the editor stores to it', () => {
+    const inSync = run(fresh(), { type: 'sendAllFinished' }).state;
+    expect(dispatch(inSync, { type: 'recall', slot: 1 }).state.sync).toBe('unknown');
+    expect(dispatch(inSync, { type: 'recall', slot: 2 }).state.sync).toBe('unknown');
+
+    const stored = run(inSync, { type: 'store', slot: 2, origin, writtenAt: 'when' }, { type: 'live' }).state;
+    expect(dispatch(stored, { type: 'recall', slot: 2 }).state.sync).toBe('inSync');
+  });
+
   it('Live sends PC 0, clears the history and makes the Sync Status Possibly Stale', () => {
     const result = dispatch(withSlot9(), { type: 'live' });
 
@@ -307,6 +316,7 @@ describe('forward', () => {
     ['PC n', [0xc1, 9]],
     ['PC 123', [0xc1, 123]],
     ['Save to Slot', [0xb1, 111, 9]],
+    ['AUX hold (CC 105)', [0xb1, 105, 127]],
     ['MIDI clock', [0xf8]],
   ])('sends %s unchanged', (_, bytes) => {
     expect(forward(fresh(), bytes).messages).toEqual([bytes]);
@@ -327,7 +337,7 @@ describe('forward', () => {
   });
 
   it('changes nothing for messages the pedal ignores or can’t place', () => {
-    for (const bytes of [[0xb4, 15, 3], [0xb1, 1, 3], [0xc1, 123], [0xb1, 111, 0], [0xf8]]) {
+    for (const bytes of [[0xb4, 15, 3], [0xb1, 1, 3], [0xc1, 123], [0xb1, 111, 0], [0xb1, 105, 127], [0xb1, 105, 0], [0xf8]]) {
       expect(forward(fresh(), bytes).state, String(bytes)).toEqual(fresh());
     }
   });
@@ -376,6 +386,14 @@ describe('receive (Pass-through)', () => {
 
     expect(result.messages).toEqual([[0xb1, 17, 90]]);
     expect(result.state.working.attack).toBe(90);
+  });
+
+  it('forwards AUX hold (CC 105) unchanged, leaving the Working State, Swell and Sync Status alone', () => {
+    const start = run(fresh(), { type: 'sendAllFinished' }).state;
+    const result = receive(start, [0xb1, 105, 127]);
+
+    expect(result.messages).toEqual([[0xb1, 105, 127]]);
+    expect(result.state).toEqual(start);
   });
 
   it('does not record a passed-through CC for undo', () => {

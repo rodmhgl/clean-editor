@@ -8,6 +8,32 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
+test('the rail and the Slot grid show the two Toggle Slots and no Bank; a factory Toggle Slot recalls as Unknown', async ({ page }) => {
+  await page.goto('/');
+  const rail = page.getByRole('navigation', { name: 'Slots' });
+  const drawer = page.getByRole('complementary', { name: 'Data' });
+  const syncStatus = page.getByRole('banner', { name: 'Connection' }).getByLabel('Sync Status');
+
+  await expect(rail.getByRole('button', { name: /Toggle/ })).toHaveText([/^01 · Toggle R/, /^02 · Toggle L/]);
+  await expect(rail.getByRole('button', { name: 'Recall Slot 1 · Toggle Right' })).toBeVisible();
+  await expect(rail.getByRole('button', { name: 'Recall Slot 2 · Toggle Left' })).toBeVisible();
+  await expect(rail.getByRole('button', { name: 'Recall Slot 3 · MIDI only' })).toBeVisible();
+
+  await page.getByRole('button', { name: /^Data/ }).click();
+  await drawer.getByRole('tab', { name: 'Slots' }).click();
+  await expect(drawer.getByRole('button', { name: /Toggle/ })).toHaveCount(2);
+  await expect(drawer.getByRole('button', { name: 'Slot 1 · Toggle Right' })).toBeVisible();
+  await expect(drawer.getByRole('button', { name: 'Slot 2 · Toggle Left' })).toBeVisible();
+  await expect(drawer.getByText('Toggle Slots 1–2')).toBeVisible();
+  await expect(page.getByText(/Bank/)).toHaveCount(0);
+
+  // The factory presets in Slots 1 and 2 aren't in the Slot Map (hardware check #7).
+  await page.getByRole('button', { name: 'Send All', exact: true }).click();
+  await expect(syncStatus).toHaveText('In Sync');
+  await rail.getByRole('button', { name: 'Recall Slot 1 · Toggle Right' }).click();
+  await expect(syncStatus).toHaveText('Unknown');
+});
+
 test('store and recall a Slot against the Virtual Pedal, re-storing once its Preset changes', async ({ page }) => {
   await page.goto('/');
   const connection = page.getByRole('banner', { name: 'Connection' });

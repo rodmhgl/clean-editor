@@ -32,6 +32,29 @@ test('a simulated MIDI input automates the pedal on its MIDI channel, with the s
   await expect(page.getByLabel('Sync Status')).toHaveText('Unknown');
 });
 
+test('AUX hold (CC 105) is forwarded unchanged and decoded, leaving the screen as it was', async ({ page }) => {
+  await withSimulatedInput(page);
+  await page.goto('/');
+  const log = page.getByRole('region', { name: 'Virtual Pedal' }).getByRole('log');
+  const editor = page.getByRole('region', { name: 'Editor' });
+  await page.getByLabel('MIDI input').selectOption({ label: 'Test DAW' });
+  await page.getByRole('button', { name: 'Send All', exact: true }).click();
+  await expect(page.getByLabel('Sync Status')).toHaveText('In Sync');
+  const swell = editor.getByRole('button', { name: 'Swell', exact: true });
+  const swellLed = page.getByRole('region', { name: 'Virtual Pedal' }).getByLabel('Swell LED');
+  await expect(swell).toContainText('Swell · Off');
+
+  await play(page, [0xb1, 105, 127]);
+  await expect(log.getByRole('listitem').last()).toHaveText('CC 105 = 127 → AUX hold → On (unverified)');
+  await play(page, [0xb1, 105, 0]);
+  await expect(log.getByRole('listitem').last()).toHaveText('CC 105 = 0 → AUX hold → Off (unverified)');
+
+  // A hold is momentary: the stored Swell state stays off, on screen and on the Virtual Pedal.
+  await expect(swell).toContainText('Swell · Off');
+  await expect(swellLed).toHaveText('Off');
+  await expect(page.getByLabel('Sync Status')).toHaveText('In Sync');
+});
+
 test('nothing passes through until an input is selected', async ({ page }) => {
   await withSimulatedInput(page);
   await page.goto('/');
