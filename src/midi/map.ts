@@ -183,7 +183,7 @@ export type DynamicsZone = 'Compression' | 'Limiting' | 'Sag';
 
 /**
  * Where a Dynamics value sits in its sweep (SPEC.md §3.2): compression below noon, hard limiting from noon, then
- * sag from about 3 o'clock, a boundary read by eye from the manual (hardware check #10).
+ * sag from about 3 o'clock (102). On the pedal sag is clearly heard from about 105, and faintly below that.
  */
 export function dynamicsZone(value: number): DynamicsZone {
   return value < 64 ? 'Compression' : value < 102 ? 'Limiting' : 'Sag';

@@ -257,7 +257,7 @@ Clean-specific log notes:
 - "Swell Aux: AUX now triggers manual swells"
 - "Shifty Response has no effect outside the Shifty EQ mode"
 
-Notes about unconfirmed behaviour carry "(unverified)" until their hardware check is resolved. No audio is modelled, and the factory Slots aren't simulated.
+No audio is modelled, and the factory Slots aren't simulated.
 
 ### 5.4 Main editor panel
 
@@ -302,7 +302,7 @@ Unchanged from Lost+Found.
 - Every control has a hover card (name, CC #, value, meaning). `describeControl` gives context-aware meanings, for example:
   - EQ's direction and mode
   - Sensitivity noting that it's the Dusty amount, or that ramping has taken over the physical knob
-  - Dynamics naming the zone it's in (compression / limiting / sag)
+  - Dynamics naming the zone it's in: compression below 64, limiting from 64, sag from 102 (heard clearly from about 105)
   - Attack noting that it is also the EQ/Motion speed
   - User Release saying it only matters with Release in the middle
 - **Guides** (`src/help/*.md`):
