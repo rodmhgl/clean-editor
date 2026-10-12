@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { PARAMS, isOn, type ParamDef, type PresetParamId } from '../../midi/map';
+import { PARAMS, TARGET_DIPS, isOn, type ParamDef, type PresetParamId } from '../../midi/map';
 import type { WorkingState } from '../../model/state';
 import { helpFor } from '../help/ControlHelpTip';
 import { useValueDrag } from '../useValueDrag';
@@ -9,15 +9,6 @@ const ROWS = (Object.values(PARAMS) as ParamDef[])
   .filter((p) => p.kind === 'continuous' && p.scope === 'preset')
   .sort((a, b) => Number(a.group === 'hidden') - Number(b.group === 'hidden'))
   .map((p) => p.id as PresetParamId);
-
-/** The Ramp / Expression target dip for each knob that has one (CC 61–65). */
-const TARGET_DIP: Partial<Record<PresetParamId, PresetParamId>> = {
-  dynamics: 'dynamicsTarget',
-  attack: 'attackTarget',
-  eq: 'eqTarget',
-  dry: 'dryTarget',
-  wet: 'wetTarget',
-};
 
 type Props = { state: WorkingState; setParam(id: PresetParamId, value: number): void };
 
@@ -66,7 +57,7 @@ export function ParamTable({ state, setParam }: Props) {
       <tbody>
         {ROWS.map((id) => {
           const param = PARAMS[id];
-          const dip = TARGET_DIP[id];
+          const dip = TARGET_DIPS[id];
           return (
             <tr key={id} className={`param-row is-${param.group}`}>
               <th scope="row">

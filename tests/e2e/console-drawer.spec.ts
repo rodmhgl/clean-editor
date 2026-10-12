@@ -54,7 +54,7 @@ test('the Parameters table edits values and ramp target dips', async ({ page }) 
   );
 
   await drawer.getByRole('checkbox', { name: 'Attack target' }).check();
-  await expect(log.getByRole('listitem').last()).toHaveText('CC 62 = 127 → Attack target → On');
+  await expect(log.getByRole('listitem').last()).toHaveText('CC 62 = 127 → Attack target → On · Ramping engaged: SENSITIVITY knob now sets ramp speed');
   await expect(page.getByRole('region', { name: 'Dip switches' }).getByRole('switch', { name: 'Attack target' })).toHaveAttribute(
     'aria-checked',
     'true',
