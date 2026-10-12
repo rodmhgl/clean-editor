@@ -1,7 +1,7 @@
 import { useId, type ReactNode } from 'react';
 import { STORAGE_STATUS_HELP, STORAGE_STATUS_LABELS, UPDATE_WAITING_HELP, useAppStore } from '../../store/appStore';
 import { useEditorStore } from '../../store/editorStore';
-import { KNOB_SENSITIVITIES, SEND_THROTTLE_RANGE, UI_SCALE_RANGE } from '../../store/session';
+import { isTheme, KNOB_SENSITIVITIES, SEND_THROTTLE_RANGE, THEMES, UI_SCALE_RANGE } from '../../store/session';
 import { useSettingsStore } from '../../store/settingsStore';
 
 const UI_SCALE_STEP = 5;
@@ -68,13 +68,14 @@ export function SettingsTab() {
           </select>
         )}
       </Setting>
-      <Setting label="Theme" help="A dark theme is to follow.">
+      <Setting label="Theme" help="The editor’s colours, all taken from the pedal’s manuals except Paper.">
         {(props) => (
-          <select {...props} value={theme} onChange={() => update({ theme: 'light' })}>
-            <option value="light">Light</option>
-            <option value="dark" disabled>
-              Dark (coming later)
-            </option>
+          <select {...props} value={theme} onChange={(e) => isTheme(e.target.value) && update({ theme: e.target.value })}>
+            {Object.entries(THEMES).map(([id, name]) => (
+              <option key={id} value={id}>
+                {name}
+              </option>
+            ))}
           </select>
         )}
       </Setting>

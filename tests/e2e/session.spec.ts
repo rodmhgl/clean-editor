@@ -91,3 +91,23 @@ test('settings apply at once and are kept between sessions', async ({ page }) =>
   await expect(drawer.getByLabel('UI scale')).toHaveValue('150');
   await expect(connection.getByLabel('Send All on connect')).not.toBeChecked();
 });
+
+test('a theme recolours the editor at once and is kept between sessions', async ({ page }) => {
+  await page.goto('/');
+  const drawer = page.getByRole('complementary', { name: 'Data' });
+  const paper = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  const themeColor = page.locator('meta[name="theme-color"]');
+
+  expect(await paper()).toBe('rgb(243, 239, 230)');
+  await page.getByRole('button', { name: /^Data/ }).click();
+  await drawer.getByRole('tab', { name: 'Settings' }).click();
+  await drawer.getByLabel('Theme').selectOption('Charcoal (dark)');
+  await expect.poll(paper).toBe('rgb(42, 45, 46)');
+  await expect(themeColor).toHaveAttribute('content', '#2a2d2e');
+  await expect.poll(async () => (await savedSession(page))?.settings).toMatchObject({ theme: 'charcoal' });
+
+  await page.reload();
+
+  await expect.poll(paper).toBe('rgb(42, 45, 46)');
+  await expect(drawer.getByLabel('Theme')).toHaveValue('charcoal');
+});

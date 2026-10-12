@@ -1,4 +1,4 @@
-/* Paper theme (light). A dark theme swaps these tokens (SPEC.md §5.11 settings, #19). */
+/* Paper theme, the default. The other themes below swap only these colour tokens (SPEC.md §5.11 settings). */
 :root {
   --paper: #f3efe6;
   --card: #fbf8f1;
@@ -12,14 +12,19 @@
   --text-2: #4a463f;
   --ink: #1d1b17;
   --accent: oklch(0.6 0.11 195);
+  /* The EQ knob, the dips and the active Toggle Slot. Themes with one accent set it to --accent. */
+  --accent-2: var(--accent);
   --warning: oklch(0.55 0.16 30);
   --empty-slot: #e9e3d6;
 
   --font-sans: 'Archivo Variable', system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
 
+  --disc-hi: #fffdf8;
+  --disc-inset: rgba(255, 255, 255, 0.9);
   --shadow-knob: 0 6px 12px rgba(60, 40, 10, 0.18);
   --shadow-drawer: -14px 0 32px rgba(60, 40, 10, 0.16);
+  --backdrop: rgba(29, 27, 23, 0.4);
 
   --top-bar-height: 52px;
   /* The window in the layout's own px: viewport units ignore the page zoom, so would overflow when it is above 100%. */
@@ -30,6 +35,115 @@
   color-scheme: light;
   font-family: var(--font-sans);
   color: var(--ink);
+}
+
+/* The other themes, from the manuals' charcoal #353839, cream #fff2e8, green #77bc44, teal #33bcc5 and orange #ff481b. */
+:root[data-theme='cream'] {
+  --paper: #fff2e8;
+  --card: #fffaf1;
+  --inset: #f6e6d8;
+  --track: #efdccc;
+  --rule-light: #e2cdbc;
+  --row-rule: #f0dfd1;
+  --border-soft: #cdb8a6;
+  --muted-2: #bba796;
+  --muted: #6b625c;
+  --text-2: #43454b;
+  --ink: #353839;
+  --accent: #77bc44;
+  --warning: #cc3712;
+  --empty-slot: #f4e3d5;
+  --disc-hi: #fffdf9;
+  --shadow-knob: 0 6px 12px rgba(80, 40, 20, 0.16);
+  --shadow-drawer: -14px 0 32px rgba(80, 40, 20, 0.14);
+}
+
+:root[data-theme='teal-mist'] {
+  --paper: #eef1ef;
+  --card: #f8faf9;
+  --inset: #e2e8e5;
+  --track: #d9e0dd;
+  --rule-light: #c9d2ce;
+  --row-rule: #dde3e0;
+  --border-soft: #aab5b0;
+  --muted-2: #a3aeaa;
+  --muted: #5d6663;
+  --text-2: #43454b;
+  --ink: #2d3030;
+  --accent: #33bcc5;
+  --warning: #d63a14;
+  --empty-slot: #e4e9e7;
+  --disc-hi: #ffffff;
+  --shadow-knob: 0 6px 12px rgba(20, 40, 40, 0.18);
+  --shadow-drawer: -14px 0 32px rgba(20, 40, 40, 0.16);
+}
+
+:root[data-theme='charcoal'] {
+  --paper: #2a2d2e;
+  --card: #353839;
+  --inset: #43454b;
+  --track: #3c3f42;
+  --rule-light: #55595b;
+  --row-rule: #404345;
+  --border-soft: #6a6e70;
+  --muted-2: #7c807f;
+  --muted: #a9aca7;
+  --text-2: #d9d6cf;
+  --ink: #fff2e8;
+  --accent: #77bc44;
+  --accent-2: #33bcc5;
+  --warning: #ff6a3d;
+  --empty-slot: #3d4042;
+  --disc-hi: #5d6163;
+  --disc-inset: rgba(255, 255, 255, 0.12);
+  --shadow-knob: 0 6px 14px rgba(0, 0, 0, 0.45);
+  --shadow-drawer: -14px 0 32px rgba(0, 0, 0, 0.45);
+  --backdrop: rgba(0, 0, 0, 0.55);
+
+  color-scheme: dark;
+}
+
+:root[data-theme='signal-orange'] {
+  --paper: #fff8f4;
+  --card: #ffffff;
+  --inset: #fbebe2;
+  --track: #f3e0d5;
+  --rule-light: #e8d3c7;
+  --row-rule: #f3e3da;
+  --border-soft: #cdb3a5;
+  --muted-2: #bba79c;
+  --muted: #6e625b;
+  --text-2: #43454b;
+  --ink: #353839;
+  --accent: #ff481b;
+  /* Deeper than the accent so a warning never reads as an LED. */
+  --warning: #a8231a;
+  --empty-slot: #f8e8df;
+  --disc-hi: #ffffff;
+  --shadow-knob: 0 6px 12px rgba(90, 30, 10, 0.16);
+  --shadow-drawer: -14px 0 32px rgba(90, 30, 10, 0.14);
+}
+
+/* Green is on or active, teal is the EQ and the dips, orange is a warning. */
+:root[data-theme='three-lights'] {
+  --paper: #fffaf1;
+  --card: #ffffff;
+  --inset: #f1f0e8;
+  --track: #e7e5da;
+  --rule-light: #d6d3c6;
+  --row-rule: #ebe8dd;
+  --border-soft: #cbc9be;
+  --muted-2: #b4b2a7;
+  --muted: #686a66;
+  --text-2: #43454b;
+  --ink: #353839;
+  --accent: #77bc44;
+  --accent-2: #33bcc5;
+  --warning: #e03c12;
+  --empty-slot: #efede4;
+  --disc-hi: #ffffff;
+  --shadow-knob: 0 6px 12px rgba(40, 40, 30, 0.16);
+  --shadow-drawer: -14px 0 32px rgba(40, 40, 30, 0.14);
 }
 
 *,
@@ -383,7 +497,7 @@ button:disabled {
 }
 
 .toggle-slot-tile.is-active {
-  border-color: var(--accent);
+  border-color: var(--accent-2);
   background: var(--inset);
 }
 
@@ -647,7 +761,7 @@ button:disabled {
 }
 
 .knob-accent-accent {
-  --knob-accent: var(--accent);
+  --knob-accent: var(--accent-2);
 }
 
 .knob-dial {
@@ -673,8 +787,8 @@ button:disabled {
   width: 100%;
   height: 100%;
   border-radius: 50%;
-  background: radial-gradient(circle at 50% 30%, #fffdf8, var(--track) 75%);
-  box-shadow: var(--shadow-knob), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  background: radial-gradient(circle at 50% 30%, var(--disc-hi), var(--track) 75%);
+  box-shadow: var(--shadow-knob), inset 0 1px 0 var(--disc-inset);
   transform: rotate(var(--knob-angle));
 }
 
@@ -1003,7 +1117,7 @@ button:disabled {
 
 .dip-switch[aria-checked='true'] .dip-switch-thumb {
   top: 2px;
-  background: var(--accent);
+  background: var(--accent-2);
 }
 
 .dip-switch-label {
@@ -1068,7 +1182,7 @@ button:disabled {
 }
 
 .modal::backdrop {
-  background: rgba(29, 27, 23, 0.4);
+  background: var(--backdrop);
 }
 
 .modal-title {
