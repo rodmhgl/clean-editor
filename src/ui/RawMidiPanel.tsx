@@ -21,7 +21,7 @@ export function RawMidiPanel() {
   const [program, setProgram] = useState('0');
   const [allowReset, setAllowReset] = useState(false);
 
-  // Factory Reset may wipe every Slot (hardware check #2): refused unless explicitly allowed.
+  // Factory Reset resets the Live Hidden Options: refused unless explicitly allowed.
   const ccBlocked = Number(cc) === FACTORY_RESET_CC && !allowReset;
 
   return (
@@ -42,7 +42,7 @@ export function RawMidiPanel() {
         {Number(cc) === FACTORY_RESET_CC && (
           <label className="raw-midi-danger">
             <input type="checkbox" checked={allowReset} onChange={(e) => setAllowReset(e.target.checked)} />
-            CC 56 is Factory Reset and may erase every Slot. Allow it.
+            CC 56 is Factory Reset and resets the Live Hidden Options. Allow it.
           </label>
         )}
       </form>

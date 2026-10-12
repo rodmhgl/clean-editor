@@ -22,10 +22,10 @@ const SPEC: Row[] = [
   ['gateThreshold', 25, 'hidden', 'preset', 26],
   ['swellIn', 26, 'hidden', 'preset', 64],
   ['userRelease', 27, 'hidden', 'preset', 64],
-  ['envelopeBalance', 28, 'hidden', 'preset', 13],
+  ['envelopeBalance', 28, 'hidden', 'preset', 0],
   ['swellOut', 29, 'hidden', 'preset', 64],
   ['envelopeType', 31, 'hidden', 'preset', 1],
-  ['shiftyResponse', 32, 'hidden', 'preset', 0],
+  ['shiftyResponse', 32, 'hidden', 'preset', 3],
   ['spreadRouting', 33, 'hidden', 'preset', 2],
   // §4.4 Footswitches
   ['bypass', 102, 'footswitch', 'preset', 127],

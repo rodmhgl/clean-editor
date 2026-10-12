@@ -39,10 +39,10 @@ export const SAVE_TO_SLOT_CC = 111;
 /** Enters (≥1) or leaves (0) the Hidden Options, like holding both footswitches. Never sent by the editor (SPEC.md §4.4). */
 export const ALT_MENU_CC = 104;
 
-/** A second Swell CC, likely holding AUX; never sent by the editor (SPEC.md §4.4, hardware check #4). */
+/** A second Swell CC: holding AUX, where CC 103 is pressing it. Never sent by the editor (SPEC.md §4.4). */
 export const SWELL_ALTERNATE_CC = 105;
 
-/** Factory Reset: not in v1 until hardware check #2 says what it erases (SPEC.md §4.6). Raw MIDI only. */
+/** Factory Reset: resets the Live Hidden Options, not saved Slots. Not in v1 (SPEC.md §4.6). Raw MIDI only. */
 export const FACTORY_RESET_CC = 56;
 
 const level = <Id extends string, Group extends 'knob' | 'hidden'>(
@@ -103,7 +103,7 @@ const target = <Id extends string>(id: Id, knob: string, cc: number) =>
   dip(id, `${knob} target`, cc, 'dipLeft', `Lets ramping or an expression pedal move ${knob}.`);
 
 export const PARAMS = {
-  // Knobs (SPEC.md §4.1). Defaults: the manual's "safe space" setting, read by eye (hardware check #8).
+  // Knobs (SPEC.md §4.1). Defaults: the manual's "safe space" setting, read by eye.
   dynamics: level('dynamics', 'Dynamics', 14, 'knob', 39, 'How hard the signal is clamped: compression up to noon, hard limiting at noon, then sag at the top.'),
   sensitivity: level('sensitivity', 'Sensitivity', 15, 'knob', 77, 'What counts as too loud: higher reacts to quieter playing.'),
   wet: level('wet', 'Wet', 16, 'knob', 77, 'Level of the compressed signal; can boost.'),
@@ -114,17 +114,18 @@ export const PARAMS = {
   release: toggle3('release', 'Release', 21, 'toggle', ['Fast', 'User', 'Slow'], 2, 'How fast the compressor lets go: Fast (50 ms), User (the User Release Hidden Option) or Slow (1.5 s).'),
   mode: toggle3('mode', 'Mode', 22, 'toggle', ['Shifty', 'Manual', 'Modulated'], 2, 'How the EQ behaves: Shifty opens toward full range as you play, Manual stays put, Modulated moves as you play.'),
   physics: toggle3('physics', 'Physics', 23, 'toggle', ['Wobbly', 'Off', 'Twitchy'], 2, 'Adds unstable movement: Wobbly, none, or Twitchy.'),
-  // Hidden Options (SPEC.md §4.3), with Ramp Speed. Defaults read by eye (hardware check #8).
+  // Hidden Options (SPEC.md §4.3), with Ramp Speed. Defaults from MIDI dumps of the pedal.
   rampSpeed: level('rampSpeed', 'Ramp Speed', 20, 'hidden', 64, 'How fast ramping or bouncing moves; on the pedal, the SENSITIVITY knob sets this while ramping.'),
   gateRelease: level('gateRelease', 'Gate Release', 24, 'hidden', 64, 'How quickly the Noise Gate closes again: faster to slower.'),
   gateThreshold: level('gateThreshold', 'Gate Threshold', 25, 'hidden', 26, 'The level below which the Noise Gate mutes the input (with the Noise Gate dip on).'),
   swellIn: level('swellIn', 'Swell In', 26, 'hidden', 64, 'How long a swell takes to fade in, 100 ms to 4 s.'),
   userRelease: level('userRelease', 'User Release', 27, 'hidden', 64, 'The release time used with the Release toggle in the middle, 50 ms to 1.5 s.'),
-  envelopeBalance: level('envelopeBalance', 'Envelope Balance', 28, 'hidden', 13, 'Cuts lows from the signal that drives the compressor, so bass triggers it less. Not heard as filtering.'),
+  envelopeBalance: level('envelopeBalance', 'Envelope Balance', 28, 'hidden', 0, 'Cuts lows from the signal that drives the compressor, so bass triggers it less. Not heard as filtering.'),
   swellOut: level('swellOut', 'Swell Out', 29, 'hidden', 64, 'How long a swell takes to fade out, 100 ms to 4 s.'),
   envelopeType: toggle3('envelopeType', 'Envelope Type', 31, 'hidden', ['Analog', 'Combo', 'Adaptive'], 1, 'The envelope follower: Analog, Combo (Analog attack with Adaptive release) or Adaptive.'),
-  // Sent as ASR = 0 and Envelope = 3. What 2 does is hardware check #3, so it is read as on/off: 0 ASR, ≥1 Envelope.
-  shiftyResponse: onOff('shiftyResponse', 'Shifty Response', 32, 'hidden', 'preset', 0, 'How the Shifty EQ mode moves: ASR or Envelope. Only affects the Shifty mode.', [
+  // MIDI only: no control on the pedal sets it. Sent as ASR = 0 and Envelope = 3; 2 appears unused, so it is read as
+  // on/off: 0 ASR, ≥1 Envelope.
+  shiftyResponse: onOff('shiftyResponse', 'Shifty Response', 32, 'hidden', 'preset', 3, 'How the Shifty EQ mode moves: ASR or Envelope. Only affects the Shifty mode. MIDI only: no control on the pedal sets it.', [
     { label: 'ASR', value: 0 },
     { label: 'Envelope', value: 3 },
   ]),
@@ -157,7 +158,7 @@ export const PARAMS = {
   dusty: dip('dusty', 'Dusty', 78, 'dipRight', 'Turns the limiter into a crumbly overdrive; Sensitivity sets roughly how much.'),
   // Performance Controls (SPEC.md §4.4, §4.6): sent live, never stored in a Preset or sent by Send All.
   dynamicsMax: onOff('dynamicsMax', 'Dynamics Max', 106, 'performance', 'performance', 0, 'Maxes out the sag while on, like holding the right footswitch.'),
-  // The manual says 0 = off, ≥1 = on; Lost+Found measured the reverse (hardware check #9).
+  // The manual says 0 = off, ≥1 = on; Lost+Found measured the reverse. Unverified on Clean (hardware check #9).
   ramping: onOff('ramping', 'Ramping', 52, 'performance', 'performance', 0, 'Lets ramping run (On) or stops it (Off).'),
   expression: {
     id: 'expression',

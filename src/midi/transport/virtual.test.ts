@@ -237,7 +237,7 @@ describe('Virtual Pedal: log notes (SPEC.md §5.3)', () => {
     ]);
   });
 
-  it('notes Shifty Response has no effect when it changes outside the Shifty EQ mode (unverified, hardware check #3)', () => {
+  it('notes Shifty Response has no effect when it changes outside the Shifty EQ mode (unverified, hardware check #11)', () => {
     expect(textsAfter([0xb1, 32, 3], [0xb1, 32, 3], [0xb1, 22, 1], [0xb1, 32, 0])).toEqual([
       'CC 32 = 3 → Shifty Response → Envelope · Shifty Response has no effect outside the Shifty EQ mode (unverified)',
       'CC 32 = 3 → Shifty Response → Envelope',

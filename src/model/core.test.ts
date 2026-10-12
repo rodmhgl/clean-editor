@@ -98,7 +98,7 @@ describe('setParam', () => {
     ['envelopeBalance', 28, 64],
     ['swellOut', 29, 127],
     ['rampSpeed', 20, 5],
-    ['shiftyResponse', 32, 3],
+    ['shiftyResponse', 32, 0],
     ['envelopeType', 31, 1],
     ['spreadRouting', 33, 3],
   ] as const)('%s sends CC %i = %i and lands in the Working State', (id, cc, value) => {
@@ -195,9 +195,9 @@ describe('undo/redo', () => {
     const edited = run(fresh(), set('sensitivity', 10), set('envelopeBalance', 90)).state;
 
     const undone = run(edited, { type: 'undo' }, { type: 'undo' });
-    expect(undone.state.working).toMatchObject({ sensitivity: 77, envelopeBalance: 13 });
+    expect(undone.state.working).toMatchObject({ sensitivity: 77, envelopeBalance: 0 });
     expect(undone.messages).toEqual([
-      [0xb1, 28, 13],
+      [0xb1, 28, 0],
       [0xb1, 15, 77],
     ]);
 
