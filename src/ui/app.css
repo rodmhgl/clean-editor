@@ -447,15 +447,90 @@ button:disabled {
   color: var(--warning);
 }
 
-/* ── Controls (temporary, generated from the MIDI map) ────────────── */
+/* ── Main panel ─────────────────────────────────────────────────────── */
 
-.map-panel {
+.console-column {
   display: flex;
   flex-direction: column;
   gap: 16px;
+  min-width: 0;
 }
 
-.map-controls {
+.main-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.main-panel > .card-head {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.working-state-heading {
+  margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 700 16px var(--font-sans);
+}
+
+.preset-toggle {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 7px;
+  background: var(--paper);
+}
+
+.preset-toggle button {
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  font: 600 11px var(--font-mono);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.preset-toggle button:hover {
+  background: var(--inset);
+  color: var(--ink);
+}
+
+.main-knobs {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.main-knob-row,
+.main-toggles,
+.main-footswitches {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  justify-items: center;
+  gap: 14px;
+}
+
+.main-toggles {
+  justify-items: stretch;
+}
+
+/* Swell under the left column, Bypass under the right, as on the pedal. */
+.main-footswitches {
+  justify-items: stretch;
+}
+
+.main-footswitches > .footswitch:last-child {
+  grid-column: 3;
+}
+
+/* ── Hidden Options ─────────────────────────────────────────────────── */
+
+.hidden-options-controls {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
@@ -463,10 +538,11 @@ button:disabled {
   margin-top: 12px;
 }
 
-.map-controls > .toggle3 {
+.hidden-options-controls > .toggle3 {
   min-width: 180px;
 }
 
+/* ── Footswitches and hold buttons ─────────────────────────────────── */
 
 .footswitch,
 .hold-button {
@@ -617,6 +693,23 @@ button:disabled {
   height: 10px;
   margin-left: -1px;
   border-radius: 0;
+}
+
+/* The ends of a bipolar knob's sweep, below the dial. */
+.knob-side {
+  position: absolute;
+  bottom: -2px;
+  font: 600 9px var(--font-mono);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.knob-side-start {
+  right: 82%;
+}
+
+.knob-side-end {
+  left: 82%;
 }
 
 /* Noon, for bipolar and detented knobs. */
@@ -1674,6 +1767,26 @@ button:disabled {
   margin: 0 0 12px;
   font: 500 11px var(--font-mono);
   color: var(--muted);
+}
+
+.shortcut-list {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 12px;
+  margin: 0 0 18px;
+}
+
+.shortcut-list dt {
+  font: 600 12px var(--font-mono);
+  color: var(--ink);
+}
+
+.shortcut-list .shortcut {
+  display: contents;
+}
+
+.shortcut-list dd {
+  margin: 0;
 }
 
 .help-guide p,

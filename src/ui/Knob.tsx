@@ -15,14 +15,16 @@ type Props = {
   onChange(value: number): void;
   /** Visible caption; defaults to the parameter label. */
   caption?: string;
-  /** Spoken readout; defaults to the raw value. */
+  /** Readout shown and spoken in place of the raw value, e.g. "flat". */
   readout?: string;
+  /** Marks noon, with these labels at the two ends of the sweep. */
+  bipolar?: readonly [string, string];
   size?: KnobSize;
   /** Accent knobs use the accent colour; the rest are ink. */
   accent?: 'accent' | 'ink';
 };
 
-export function Knob({ param, value, onChange, caption, readout, size = 'large', accent = 'ink' }: Props) {
+export function Knob({ param, value, onChange, caption, readout, bipolar, size = 'large', accent = 'ink' }: Props) {
   const input = useValueDrag<HTMLDivElement>(param, value, onChange);
   const deg = ((value - param.min) / (param.max - param.min)) * SWEEP_DEG;
   const style = { '--knob-deg': `${deg}deg`, '--knob-angle': `${deg - SWEEP_DEG / 2}deg` } as CSSProperties;
@@ -40,7 +42,17 @@ export function Knob({ param, value, onChange, caption, readout, size = 'large',
         aria-valuenow={value}
         aria-valuetext={readout}
       >
-        {param.detent !== undefined && <span className="knob-noon" aria-hidden="true" />}
+        {(bipolar || param.detent !== undefined) && <span className="knob-noon" aria-hidden="true" />}
+        {bipolar && (
+          <>
+            <span className="knob-side knob-side-start" aria-hidden="true">
+              {bipolar[0]}
+            </span>
+            <span className="knob-side knob-side-end" aria-hidden="true">
+              {bipolar[1]}
+            </span>
+          </>
+        )}
         <span className="knob-disc" aria-hidden="true">
           <span className="knob-pointer" />
         </span>
@@ -48,7 +60,7 @@ export function Knob({ param, value, onChange, caption, readout, size = 'large',
       <div className="knob-text">
         <div className="knob-label">{caption ?? param.label}</div>
         <div className="knob-value">
-          {value}
+          {readout ?? value}
           <CcNumber>
             <span className="knob-cc">CC {param.cc}</span>
           </CcNumber>
