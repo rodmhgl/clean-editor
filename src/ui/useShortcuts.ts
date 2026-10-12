@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { DATA_BUTTON_ID, DATA_DRAWER_ID, HIDDEN_OPTIONS_ID, drawerTabId } from './domIds';
+import { PARAMS, isOn, switchValue } from '../midi/map';
 import { useEditorStore } from '../store/editorStore';
 import { useLayoutStore } from '../store/layoutStore';
 import { libraryReachable, useLibraryStore } from '../store/library';
@@ -8,19 +9,38 @@ type KeyLike = Pick<KeyboardEvent, 'key' | 'metaKey' | 'ctrlKey' | 'shiftKey' | 
 
 type Command = 'save' | 'sendAll' | 'hiddenOptions';
 
-export type Shortcut = { type: 'undo' | 'redo' | 'help' | Command };
+/** The footswitches, stored in the Working State. */
+type FootswitchId = 'bypass' | 'swell';
+
+export type Shortcut = { type: 'undo' | 'redo' | 'help' | Command | FootswitchId };
+
+/** The key that toggles each footswitch, like tapping it. */
+export const FOOTSWITCH_KEYS: Record<FootswitchId, string> = { bypass: 'B', swell: 'W' };
 
 /** ⌘ (Ctrl elsewhere) + key. */
 const COMMANDS: Record<string, Command> = { s: 'save', e: 'sendAll', h: 'hiddenOptions' };
 
+/** A key on its own. */
+const KEYS: Record<string, Shortcut['type']> = {
+  [FOOTSWITCH_KEYS.bypass.toLowerCase()]: 'bypass',
+  [FOOTSWITCH_KEYS.swell.toLowerCase()]: 'swell',
+  '?': 'help',
+};
+
 /** Fields whose own text undo ⌘Z should reach instead. */
 const TEXT_EDIT = 'input:not([type="checkbox"], [type="radio"], [type="range"], [type="button"]), textarea, [contenteditable]';
 
-/** Fields where ? is typed (or picks an option) rather than acting as a shortcut. */
+/** Fields where ?, B and W are typed (or pick an option) rather than acting as shortcuts. */
 const TEXT_ENTRY = `${TEXT_EDIT}, select`;
 
 /** Where a key belongs to the focused field instead. ⌘S, ⌘E and ⌘H mean nothing to a field, so work everywhere. */
-const TEXT_OWNS: Partial<Record<Shortcut['type'], string>> = { undo: TEXT_EDIT, redo: TEXT_EDIT, help: TEXT_ENTRY };
+const TEXT_OWNS: Partial<Record<Shortcut['type'], string>> = {
+  undo: TEXT_EDIT,
+  redo: TEXT_EDIT,
+  help: TEXT_ENTRY,
+  bypass: TEXT_ENTRY,
+  swell: TEXT_ENTRY,
+};
 
 /**
  * The editor's keyboard shortcuts (SPEC.md §5.9, §5.11), with ⌘ on a Mac and Ctrl elsewhere. Held keys repeat only
@@ -36,7 +56,30 @@ export function shortcutFor(e: KeyLike, mac: boolean): Shortcut | null {
     return type && !e.shiftKey && !e.repeat ? { type } : null;
   }
   if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return null;
-  return key === '?' ? { type: 'help' } : null;
+  const type = KEYS[key];
+  return type ? { type } : null;
+}
+
+/** ⌘ (Ctrl elsewhere) + key, as Help and tooltips show it. */
+const command = (key: string, mac: boolean, shift = false) =>
+  mac ? `${shift ? '⇧' : ''}⌘${key}` : `Ctrl+${shift ? 'Shift+' : ''}${key}`;
+
+/** Every shortcut and what it does, in the order Help lists them (SPEC.md §5.11). */
+export const SHORTCUTS: { keys(mac: boolean): string; action: string }[] = [
+  { keys: (mac) => command('S', mac), action: 'Save' },
+  { keys: (mac) => command('Z', mac), action: 'Undo' },
+  { keys: (mac) => command('Z', mac, true), action: 'Redo' },
+  { keys: () => FOOTSWITCH_KEYS.bypass, action: 'Toggle Bypass' },
+  { keys: () => FOOTSWITCH_KEYS.swell, action: 'Toggle Swell' },
+  { keys: (mac) => command('E', mac), action: 'Send All' },
+  { keys: (mac) => command('H', mac), action: 'Hidden Options panel' },
+  { keys: () => '?', action: 'Help' },
+];
+
+/** B / W: flips a footswitch, like tapping it. */
+function toggleFootswitch(id: FootswitchId) {
+  const editor = useEditorStore.getState();
+  editor.setParam(id, switchValue(PARAMS[id], !isOn(editor.editor.working[id])));
 }
 
 /** ⌘S: writes the Working State back to its Preset, opening the Library only when that needs the user. */
@@ -81,16 +124,20 @@ function run(shortcut: Shortcut) {
       return void editor.sendAll();
     case 'hiddenOptions':
       return focusHiddenOptions();
+    case 'bypass':
+    case 'swell':
+      return toggleFootswitch(shortcut.type);
     case 'help':
       return toggleHelp();
   }
 }
 
-const isMac = () => /Mac|iPhone|iPad/.test(navigator.userAgent);
+export const isMac = () => /Mac|iPhone|iPad/.test(navigator.userAgent);
 
 /** A ⌘ (Ctrl elsewhere) shortcut, for `aria-keyshortcuts` and to show in a tooltip. */
 export function commandKeys(key: string): { aria: string; label: string } {
-  return isMac() ? { aria: `Meta+${key}`, label: `⌘${key}` } : { aria: `Control+${key}`, label: `Ctrl+${key}` };
+  const mac = isMac();
+  return { aria: `${mac ? 'Meta' : 'Control'}+${key}`, label: command(key, mac) };
 }
 
 /** Listens for the editor's shortcuts anywhere but a text field or an open dialog. */

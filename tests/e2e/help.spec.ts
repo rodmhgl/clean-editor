@@ -24,6 +24,25 @@ test('hovering a control shows its name, CC, value and meaning', async ({ page }
   await expect(tip).toHaveCount(0);
 });
 
+test('Help lists the keyboard shortcuts, B and W among them', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Help ?' }).click();
+  const shortcuts = page.getByRole('complementary', { name: 'Data' }).getByLabel('Keyboard shortcuts');
+
+  // Playwright's Chromium reports Linux, so the command shortcuts use Ctrl.
+  await expect(shortcuts.getByRole('term')).toHaveText(['Ctrl+S', 'Ctrl+Z', 'Ctrl+Shift+Z', 'B', 'W', 'Ctrl+E', 'Ctrl+H', '?']);
+  await expect(shortcuts.getByRole('definition')).toHaveText([
+    'Save',
+    'Undo',
+    'Redo',
+    'Toggle Bypass',
+    'Toggle Swell',
+    'Send All',
+    'Hidden Options panel',
+    'Help',
+  ]);
+});
+
 test('Help opens from the top bar and with ?', async ({ page }) => {
   await page.goto('/');
   const drawer = page.getByRole('complementary', { name: 'Data' });

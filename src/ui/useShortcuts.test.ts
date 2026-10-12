@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { shortcutFor } from './useShortcuts';
+import { SHORTCUTS, shortcutFor } from './useShortcuts';
 
 type Mods = Partial<Record<'metaKey' | 'ctrlKey' | 'shiftKey' | 'altKey' | 'repeat', boolean>>;
 
@@ -54,6 +54,24 @@ describe('shortcutFor', () => {
   it('opens Help with ?', () => {
     expect(shortcutFor(key('?', { shiftKey: true }), PC)).toEqual({ type: 'help' });
     expect(shortcutFor(key('?', { ctrlKey: true }), PC)).toBeNull();
+  });
+
+  it('toggles Bypass with B and Swell with W', () => {
+    expect(shortcutFor(key('b'), PC)).toEqual({ type: 'bypass' });
+    expect(shortcutFor(key('B', { shiftKey: true }), PC)).toEqual({ type: 'bypass' });
+    expect(shortcutFor(key('w'), MAC)).toEqual({ type: 'swell' });
+  });
+
+  it('leaves B and W alone with a modifier or while held', () => {
+    expect(shortcutFor(key('b', { metaKey: true }), MAC)).toBeNull();
+    expect(shortcutFor(key('w', { ctrlKey: true }), PC)).toBeNull();
+    expect(shortcutFor(key('b', { altKey: true }), PC)).toBeNull();
+    expect(shortcutFor(key('w', { repeat: true }), PC)).toBeNull();
+  });
+
+  it('lists every shortcut for Help', () => {
+    expect(SHORTCUTS.map((s) => s.keys(MAC))).toEqual(['⌘S', '⌘Z', '⇧⌘Z', 'B', 'W', '⌘E', '⌘H', '?']);
+    expect(SHORTCUTS.map((s) => s.keys(PC))).toEqual(['Ctrl+S', 'Ctrl+Z', 'Ctrl+Shift+Z', 'B', 'W', 'Ctrl+E', 'Ctrl+H', '?']);
   });
 
   it('ignores other keys and modifiers', () => {
