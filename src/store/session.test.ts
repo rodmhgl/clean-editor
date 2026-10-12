@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { defaultWorkingState } from '../model/state';
-import { DEFAULT_SETTINGS, SESSION_VERSION, parseSession, type Session } from './session';
+import { DEFAULT_SETTINGS, SESSION_VERSION, THEMES, parseSession, type Session } from './session';
 
 const working = { ...defaultWorkingState(), sensitivity: 100, release: 3 };
 
@@ -76,6 +76,12 @@ describe('parseSession', () => {
     expect(session.outputId).toBe('virtual-pedal');
     expect(session.inputId).toBeNull();
     expect(session.settings).toEqual(DEFAULT_SETTINGS);
+  });
+
+  it('keeps every offered theme', () => {
+    for (const theme of Object.keys(THEMES)) {
+      expect(parseSession({ ...stored(saved), settings: { ...saved.settings, theme } })!.settings.theme).toBe(theme);
+    }
   });
 
   it('keeps numeric settings within their ranges, and knob drag sensitivity to one offered', () => {

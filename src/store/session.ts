@@ -10,8 +10,21 @@ import type { WorkingSource } from './library';
 // What the editor keeps between sessions (SPEC.md §5.11), and how it reads it back: anything stored may be from an
 // older build or damaged, so every field is checked and falls back to its default.
 
-/** Only `light` for now; a dark theme is to follow. */
-export type Theme = 'light';
+/** The palettes the editor can be shown in, each named for the Settings tab. `light` is Paper, the original. */
+export const THEMES = {
+  light: 'Paper',
+  cream: 'Manual Cream',
+  'teal-mist': 'Teal Mist',
+  charcoal: 'Charcoal (dark)',
+  'signal-orange': 'Signal Orange',
+  'three-lights': 'Three Lights',
+} as const;
+
+export type Theme = keyof typeof THEMES;
+
+export function isTheme(v: unknown): v is Theme {
+  return typeof v === 'string' && Object.hasOwn(THEMES, v);
+}
 
 /** The editor's own settings: none of them is sent to the pedal. */
 export type Settings = {
@@ -112,7 +125,7 @@ function readSettings(raw: unknown): Settings {
     sendThrottleMs: isNumber(sendThrottleMs) ? Math.round(clamp(sendThrottleMs, SEND_THROTTLE_RANGE)) : defaults.sendThrottleMs,
     knobSensitivity:
       isNumber(knobSensitivity) && KNOB_SENSITIVITIES.includes(knobSensitivity) ? knobSensitivity : defaults.knobSensitivity,
-    theme: stored.theme === 'light' ? stored.theme : defaults.theme,
+    theme: isTheme(stored.theme) ? stored.theme : defaults.theme,
     uiScale: isNumber(uiScale) ? Math.round(clamp(uiScale, UI_SCALE_RANGE)) : defaults.uiScale,
     showCcNumbers: flag(stored.showCcNumbers, defaults.showCcNumbers),
     confirmOverwrite: flag(stored.confirmOverwrite, defaults.confirmOverwrite),

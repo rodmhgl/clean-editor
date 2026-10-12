@@ -24,6 +24,9 @@ export function App() {
   // app.css themes the page from this.
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
+    // The browser's title bar follows the theme's paper.
+    const paper = getComputedStyle(document.documentElement).getPropertyValue('--paper').trim();
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', paper);
   }, [theme]);
 
   return (
