@@ -11,3 +11,4 @@ Pedal behaviour the manuals leave unclear. Confirm each on a real Clean before r
 7. **Factory Slots.** What do the factory presets in Slots 1 and 2 contain?
 8. **Hidden Option and New defaults.** The defaults are read by eye from the manual's figures: Gate Release, Swell In, Swell Out and User Release at noon; Gate Threshold at about 9 o'clock; Envelope Balance at about 8 o'clock. Envelope Type and Spread Routing can't be read from the figures and are assumed to be Analog and Both. Confirm these with the pedal's Hidden Options reset.
 9. **Ramping on/off (CC 52) polarity.** The Clean manual says 0 = off and ≥1 = on, but on Lost+Found the same CC was measured inverted (0 = ramping on). Which is it on Clean?
+10. **Dynamics zones.** The help names the zone Dynamics is in: compression below noon, limiting from noon, and sag from about 3 o'clock (CC 14 ≥ 102), a boundary read by eye from the manual. Where does sag become audible over MIDI?

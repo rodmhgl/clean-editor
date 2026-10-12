@@ -1,11 +1,23 @@
 import { useState, type ReactNode } from 'react';
-import guide from '../../help/getting-connected.md?raw';
+import gettingConnected from '../../help/getting-connected.md?raw';
+import howTheControlsInteract from '../../help/how-the-controls-interact.md?raw';
 import { parseHelp, type HelpBlock, type Inline } from '../../help/markdown';
 import { VIRTUAL_PEDAL_PORT } from '../../midi/transport/virtual';
 import { useEditorStore } from '../../store/editorStore';
 import { MidiChannelWizard } from '../panels/GlobalSettingsPanel';
 
-const GUIDE = parseHelp(guide);
+export type Guide = { title: string; blocks: HelpBlock[] };
+
+/** A guide file opens with a ## heading, which is its title. */
+function guide(markdown: string): Guide {
+  const blocks = parseHelp(markdown);
+  const first = blocks[0];
+  if (first?.type !== 'heading') throw new Error('A help guide must open with a ## heading');
+  return { title: first.text.map((t) => t.text).join(''), blocks };
+}
+
+/** The guides the Help tab offers, in order. */
+export const GUIDES: Guide[] = [guide(gettingConnected), guide(howTheControlsInteract)];
 
 function InlineText({ text }: { text: Inline[] }) {
   return text.map((t, i) => (t.type === 'strong' ? <strong key={i}>{t.text}</strong> : t.type === 'code' ? <code key={i}>{t.text}</code> : t.text));
@@ -72,11 +84,11 @@ function Block({ block }: { block: HelpBlock }): ReactNode {
   }
 }
 
-/** The "Getting connected" guide (SPEC.md §5.10), from src/help/getting-connected.md. */
-export function HelpGuide() {
+/** A guide (SPEC.md §5.10) from one of the src/help/*.md files. */
+export function HelpGuide({ guide }: { guide: Guide }) {
   return (
-    <section className="help-guide" aria-label="Getting connected">
-      {GUIDE.map((block, i) => (
+    <section className="help-guide" aria-label={guide.title}>
+      {guide.blocks.map((block, i) => (
         <Block key={i} block={block} />
       ))}
     </section>

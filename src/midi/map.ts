@@ -147,7 +147,7 @@ export const PARAMS = {
     { label: 'F', value: 0 },
     { label: 'R', value: 127 },
   ]),
-  miso: dip('miso', 'Miso', 71, 'dipRight', 'Mono in, stereo out: splits a mono input to both sides.'),
+  miso: dip('miso', 'Miso', 71, 'dipRight', 'Feeds a single input cable to both outputs, so a mono source comes out in stereo.'),
   spread: dip('spread', 'Spread', 72, 'dipRight', 'Stereo motion and independent left/right dynamics; Spread Routing picks what moves.'),
   latch: dip('latch', 'Latch', 73, 'dipRight', 'On the pedal, makes the AUX footswitch latch Swell instead of acting while held.'),
   sidechain: dip('sidechain', 'Sidechain', 74, 'dipRight', 'The compressor follows the 1/8" sidechain input instead of your signal.'),
@@ -175,6 +175,19 @@ export const PARAMS = {
 
 export type ParamId = keyof typeof PARAMS;
 
+/** A 3-position control's middle position: Release on User, Mode on Manual, Physics off. */
+export const TOGGLE_MIDDLE = 2;
+
+export type DynamicsZone = 'Compression' | 'Limiting' | 'Sag';
+
+/**
+ * Where a Dynamics value sits in its sweep (SPEC.md §3.2): compression below noon, hard limiting from noon, then
+ * sag from about 3 o'clock, a boundary read by eye from the manual (hardware check #10).
+ */
+export function dynamicsZone(value: number): DynamicsZone {
+  return value < 64 ? 'Compression' : value < 102 ? 'Limiting' : 'Sag';
+}
+
 /** Params saved in a Preset, and so held in the Working State. */
 export type PresetParamId = {
   [K in ParamId]: (typeof PARAMS)[K]['scope'] extends 'preset' ? K : never;
@@ -193,6 +206,11 @@ export const TARGET_DIPS: Partial<Record<PresetParamId, PresetParamId>> = {
   dry: 'dryTarget',
   wet: 'wetTarget',
 };
+
+/** Whether ramping is engaged: true while any target dip is on (SPEC.md §3.6). */
+export function isRampingEngaged(dips: Record<PresetParamId, number>): boolean {
+  return Object.values(TARGET_DIPS).some((id) => isOn(dips[id]));
+}
 
 const byCc = new Map<number, ParamDef>(Object.values(PARAMS).map((p) => [p.cc, p]));
 

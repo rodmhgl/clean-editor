@@ -3,7 +3,7 @@ import { isToggleSlot } from '../../model/slots';
 import { defaultPedalState, defaultWorkingState, type PedalState, type WorkingState } from '../../model/state';
 import { decode } from '../decode';
 import type { MidiMessage } from '../encode';
-import { DEFAULT_MIDI_CHANNEL, PARAMS, TARGET_DIPS, isOn, settingLabel, type ParamDef, type PresetParamId } from '../map';
+import { DEFAULT_MIDI_CHANNEL, PARAMS, isOn, isRampingEngaged, settingLabel, type ParamDef, type PresetParamId } from '../map';
 import type { MidiPort, MidiTransport } from './types';
 
 export const VIRTUAL_PEDAL_PORT: MidiPort = { id: 'virtual-pedal', name: 'Virtual Pedal' };
@@ -25,8 +25,6 @@ function settingNote(param: ParamDef, value: number): string {
   return setting ? ` → ${setting}` : '';
 }
 
-/** Whether any Ramp / Expression target dip is on, which engages ramping on the pedal (not the Ramping control, CC 52). */
-const anyTargetDipOn = (state: PedalState) => Object.values(TARGET_DIPS).some((id) => isOn(state[id]));
 /** A note's trigger: the dip `id` has just turned on. */
 const turnedOn = (id: PresetParamId) => (before: PedalState, after: PedalState) => !isOn(before[id]) && isOn(after[id]);
 /** Mode's Shifty position, as the pedal state holds it. */
@@ -38,7 +36,8 @@ const SHIFTY = PARAMS.mode.values[0]!.value;
  */
 const NOTES: { applies(before: PedalState, after: PedalState): boolean; text: string; unverified?: number }[] = [
   {
-    applies: (before, after) => !anyTargetDipOn(before) && anyTargetDipOn(after),
+    // Any target dip on engages ramping; the Ramping control (CC 52) does not.
+    applies: (before, after) => !isRampingEngaged(before) && isRampingEngaged(after),
     text: 'Ramping engaged: SENSITIVITY knob now sets ramp speed',
   },
   { applies: turnedOn('dusty'), text: 'Dusty: limiter is now an overdrive' },
