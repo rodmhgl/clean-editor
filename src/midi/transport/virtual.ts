@@ -1,6 +1,6 @@
 import { readMessage } from '../../model/pedalReading';
 import { isToggleSlot } from '../../model/slots';
-import { defaultPedalState, defaultWorkingState, type PedalState, type WorkingState } from '../../model/state';
+import { defaultPedalState, defaultWorkingState, withHiddenOptionsReset, type PedalState, type WorkingState } from '../../model/state';
 import { decode } from '../decode';
 import type { MidiMessage } from '../encode';
 import { DEFAULT_MIDI_CHANNEL, PARAMS, isOn, isRampingEngaged, settingLabel, type ParamDef, type PresetParamId } from '../map';
@@ -113,6 +113,10 @@ export function createVirtualPedal(midiChannel = DEFAULT_MIDI_CHANNEL): VirtualP
           slots.set(reading.slot, presetPart(state));
           text = `${what} → stored in Slot ${reading.slot}`;
           break;
+        case 'factoryReset':
+          state = withHiddenOptionsReset(state);
+          text = `${what} → Factory Reset → Hidden Options back to defaults`;
+          break;
         case 'noSuchSlot':
           text = `${what} → no such Slot, nothing ${reading.via === 'recall' ? 'changes' : 'stored'}`;
           break;
@@ -122,9 +126,9 @@ export function createVirtualPedal(midiChannel = DEFAULT_MIDI_CHANNEL): VirtualP
           text = `${what} → ${param.label}${settingNote(param, reading.value)}${logNotes(snapshot.state, state)}`;
           break;
         }
-        // What holding AUX does over MIDI is hardware check #4, so the Virtual Pedal only notes it.
+        // Holding AUX is momentary, so the Virtual Pedal only notes it.
         case 'auxHold':
-          text = `${what} → AUX hold → ${reading.on ? 'On' : 'Off'} (unverified)`;
+          text = `${what} → AUX hold → ${reading.on ? 'On' : 'Off'}`;
           break;
         case 'unmapped':
           text = `${what} → (not in MIDI map)`;

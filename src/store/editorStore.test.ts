@@ -304,6 +304,16 @@ describe('Slots', () => {
     return done;
   }
 
+  it('Factory Reset sends CC 56 and keeps the Slot Map', async () => {
+    expect(await store(9)).toBe(true);
+    const slotMap = useEditorStore.getState().editor.slotMap;
+
+    useEditorStore.getState().factoryReset();
+
+    expect(virtualPedal.getSnapshot().log.at(-1)?.text).toBe('CC 56 = 127 → Factory Reset → Hidden Options back to defaults');
+    expect(useEditorStore.getState().editor).toMatchObject({ slotMap, sync: 'possiblyStale' });
+  });
+
   it('recalls a Slot the Slot Map doesn’t know with PC n, making the Sync Status Unknown', () => {
     const { recallSlot } = useEditorStore.getState();
     const working = useEditorStore.getState().editor.working;

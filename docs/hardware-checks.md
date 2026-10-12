@@ -4,8 +4,6 @@ Pedal behaviour the manuals leave unclear. Confirm each on a real Clean before r
 
 ## Open
 
-9. **Ramping on/off (CC 52) polarity.** The Clean manual says 0 = off and ≥1 = on, but on Lost+Found the same CC was measured inverted (0 = ramping on). Which is it on Clean?
-   - Unconfirmed. The editor follows the manual (0 = off, ≥1 = on) until it is.
 10. **Dynamics zones.** The help names the zone Dynamics is in: compression below noon, limiting from noon, and sag from about 3 o'clock (CC 14 ≥ 102), a boundary read by eye from the manual. Where does sag become audible over MIDI?
 11. **Shifty Response outside Shifty.** Does Shifty Response really have no effect outside the Shifty EQ mode (the Virtual Pedal notes this as unverified)? Split from #3.
 
@@ -14,7 +12,7 @@ Pedal behaviour the manuals leave unclear. Confirm each on a real Clean before r
 1. **Save via CC 111.** Does CC 111 = n save the current state to Slot n without the Alt Menu (CC 104) or held footswitches? Does a later PC n recall exactly that state?
    - Yes to both.
 2. **Factory Reset (CC 56).** What does it reset: Hidden Options only, all settings, or all Slots too?
-   - Only the Live Hidden Options. Saved Slots are untouched.
+   - Only the Live Hidden Options. Saved Slots are untouched. Ramp Speed is not a Hidden Option, so the editor assumes it is kept.
 3. **Shifty Response (CC 32).** What does value 2 do (the manual lists only 0/1 = ASR and 3+ = Envelope)? Where does it live on the pedal?
    - Value 2 appears unused. Shifty Response has no control on the pedal: it is MIDI only.
 4. **Swell CC 103 vs 105.** Do the two Swell CCs behave differently?
@@ -52,3 +50,5 @@ Pedal behaviour the manuals leave unclear. Confirm each on a real Clean before r
 8. **Hidden Option and New defaults.** Confirm the Hidden Option defaults, and the New knob defaults read by eye from the manual.
    - Hidden Options, from MIDI dumps: Gate Release 64, Gate Threshold 26, Swell In 64, User Release 64, Envelope Balance 0, Swell Out 64, Envelope Type 1 (Analog), Shifty Response 3 (Envelope), Spread Routing 2 (Both). Ramp Speed: 64 (agreed).
    - New keeps the manual's "safe space" knob values.
+9. **Ramping on/off (CC 52) polarity.** The Clean manual says 0 = off and ≥1 = on, but on Lost+Found the same CC was measured inverted (0 = ramping on). Which is it on Clean?
+   - As the manual says: 0 = off, ≥1 = on.

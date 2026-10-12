@@ -45,9 +45,9 @@ test('AUX hold (CC 105) is forwarded unchanged and decoded, leaving the screen a
   await expect(swell).toContainText('Swell · Off');
 
   await play(page, [0xb1, 105, 127]);
-  await expect(log.getByRole('listitem').last()).toHaveText('CC 105 = 127 → AUX hold → On (unverified)');
+  await expect(log.getByRole('listitem').last()).toHaveText('CC 105 = 127 → AUX hold → On');
   await play(page, [0xb1, 105, 0]);
-  await expect(log.getByRole('listitem').last()).toHaveText('CC 105 = 0 → AUX hold → Off (unverified)');
+  await expect(log.getByRole('listitem').last()).toHaveText('CC 105 = 0 → AUX hold → Off');
 
   // A hold is momentary: the stored Swell state stays off, on screen and on the Virtual Pedal.
   await expect(swell).toContainText('Swell · Off');

@@ -41,7 +41,7 @@
 - Dry Kill
 - the Routing diagram
 
-**Δ L+F, deferred:** Factory Reset (CC 56). It resets only the Live Hidden Options, not saved Slots, and stays out of v1.
+**Δ L+F, changed:** Factory Reset (CC 56) only puts the Live Hidden Options back to their defaults. Saved Slots are untouched, so the Slot Map stays (§5.2, §5.5).
 
 ---
 
@@ -211,11 +211,11 @@ CC numbers run left→right looking down at the pedal.
 | Function | CC | Value | Scope |
 | --- | --- | --- | --- |
 | Ramping on/off | 52 | 0 off / ≥1 on (UI "Ramping": ON sends 127) | performance |
-| Factory Reset | 56 | any | **not in v1** |
+| Factory Reset | 56 | any (editor sends 127) | resets the Live Hidden Options (not Ramp Speed); Slots untouched |
 | Expression (EOM) | 100 | 0–127 | performance |
 | Save to Slot | 111 | value = Slot # (1–122) | — |
 
-Lost+Found measured CC 52's polarity on hardware as inverted (0 = ramping on). The Clean manual says the reverse. The editor follows the manual until this is confirmed (hardware check #9).
+Lost+Found measured CC 52's polarity on hardware as inverted (0 = ramping on). On Clean it is as the manual says: 0 = off, ≥1 = on.
 
 ### 4.7 Program Change & Slots
 
@@ -241,10 +241,10 @@ Only the differences from Lost+Found §5 are listed here. Everything else carrie
 | Status | Entered when |
 | --- | --- |
 | **In Sync** | After Send All, or after recalling a Slot the Slot Map has an entry for |
-| **Possibly Stale** | On launch or reconnect, after going Live (PC 0, including the MIDI channel wizard), and while a recalled Preset or New is being sent |
+| **Possibly Stale** | On launch or reconnect, after going Live (PC 0, including the MIDI channel wizard), after a Factory Reset, and while a recalled Preset or New is being sent |
 | **Unknown** | After recalling a Slot with no Slot Map entry, including the factory Slots 1 and 2 until the editor stores to them |
 
-**Δ L+F:** there are no Random triggers, no "Mode: unknown" display and no Factory Reset row.
+**Δ L+F:** there are no Random triggers and no "Mode: unknown" display. Factory Reset keeps the Slot Map, as it leaves Slots untouched. The factory Slots 1 and 2 stay Unknown: the user may have overwritten them.
 
 ### 5.3 Virtual Pedal
 
@@ -275,7 +275,7 @@ The layout follows the pedal's geometry, not its graphics:
 - **Hidden Options panel:** the same 3×3 grid as the main panel, so each Hidden Option sits where its host control does. Ramp Speed sits beside the grid. Envelope Balance has no noon detent.
 - **Help for Sensitivity and Ramp Speed** explains that the physical Sensitivity knob doubles as ramp speed while ramping.
 - **Dip panel:** two banks of 8, grouped "Ramp / Expression targets" and "Customize".
-- **Global Settings:** MIDI channel only.
+- **Global Settings:** the MIDI channel, and a **Factory Reset…** button. It confirms first, then sends CC 56 and puts the Working State's Hidden Options back to their defaults (Ramp Speed stays). It clears the undo history and makes the Sync Status Possibly Stale, since the editor can't tell whether it changed a recalled Slot's sound. The Raw MIDI panel keeps its CC 56 guard.
 
 ### 5.6 Presets and Library
 

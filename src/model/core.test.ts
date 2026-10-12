@@ -301,7 +301,44 @@ describe('Slots', () => {
     expect(result.state.sync).toBe('possiblyStale');
     expect(result.state.history).toEqual(EMPTY_HISTORY);
   });
+});
 
+describe('factoryReset', () => {
+  /** Slot 9 stored, then Hidden Options, Ramp Speed and a knob edited. */
+  const edited = () =>
+    run(
+      fresh(),
+      { type: 'sendAllFinished' },
+      { type: 'store', slot: 9, origin: { presetId: null, name: 'Nine' }, writtenAt: 'when' },
+      set('gateThreshold', 90),
+      set('spreadRouting', 3),
+      set('rampSpeed', 10),
+      set('sensitivity', 100),
+    ).state;
+
+  it('sends CC 56 and puts the Hidden Options back to their defaults, leaving Ramp Speed and the rest', () => {
+    const result = dispatch(edited(), { type: 'factoryReset' });
+
+    expect(result.messages).toEqual([[0xb1, 56, 127]]);
+    expect(result.state.working).toMatchObject({ gateThreshold: 26, spreadRouting: 2, rampSpeed: 10, sensitivity: 100 });
+  });
+
+  it('keeps the Slot Map, clears the history and makes the Sync Status Possibly Stale', () => {
+    const start = edited();
+    const result = dispatch(start, { type: 'factoryReset' });
+
+    expect(result.state.slotMap).toEqual(start.slotMap);
+    expect(result.state.history).toEqual(EMPTY_HISTORY);
+    expect(result.state.sync).toBe('possiblyStale');
+  });
+
+  it('is followed the same way when forwarded, whatever the value', () => {
+    const result = dispatch(edited(), { type: 'forward', bytes: [0xb1, 56, 0] });
+
+    expect(result.messages).toEqual([[0xb1, 56, 0]]);
+    expect(result.state.working).toMatchObject({ gateThreshold: 26, spreadRouting: 2, rampSpeed: 10 });
+    expect(result.state.sync).toBe('possiblyStale');
+  });
 });
 
 describe('forward', () => {

@@ -42,7 +42,7 @@ export const ALT_MENU_CC = 104;
 /** A second Swell CC: holding AUX, where CC 103 is pressing it. Never sent by the editor (SPEC.md §4.4). */
 export const SWELL_ALTERNATE_CC = 105;
 
-/** Factory Reset: resets the Live Hidden Options, not saved Slots. Not in v1 (SPEC.md §4.6). Raw MIDI only. */
+/** Factory Reset, any value: puts the Live Hidden Options back to their defaults. Saved Slots are untouched (SPEC.md §4.6). */
 export const FACTORY_RESET_CC = 56;
 
 const level = <Id extends string, Group extends 'knob' | 'hidden'>(
@@ -158,7 +158,7 @@ export const PARAMS = {
   dusty: dip('dusty', 'Dusty', 78, 'dipRight', 'Turns the limiter into a crumbly overdrive; Sensitivity sets roughly how much.'),
   // Performance Controls (SPEC.md §4.4, §4.6): sent live, never stored in a Preset or sent by Send All.
   dynamicsMax: onOff('dynamicsMax', 'Dynamics Max', 106, 'performance', 'performance', 0, 'Maxes out the sag while on, like holding the right footswitch.'),
-  // The manual says 0 = off, ≥1 = on; Lost+Found measured the reverse. Unverified on Clean (hardware check #9).
+  // 0 = off, ≥1 = on, as the manual says (Lost+Found measured the reverse on its pedal).
   ramping: onOff('ramping', 'Ramping', 52, 'performance', 'performance', 0, 'Lets ramping run (On) or stops it (Off).'),
   expression: {
     id: 'expression',

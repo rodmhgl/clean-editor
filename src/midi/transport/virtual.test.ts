@@ -60,6 +60,24 @@ describe('Virtual Pedal transport', () => {
   });
 });
 
+describe('Virtual Pedal: Factory Reset', () => {
+  it('puts the Hidden Options back to their defaults, leaving Ramp Speed, the rest and stored Slots', () => {
+    const pedal = createVirtualPedal();
+    pedal.send([0xb1, 25, 90]);
+    pedal.send([0xb1, 20, 10]);
+    pedal.send([0xb1, 15, 100]);
+    pedal.send([0xb1, 111, 9]);
+
+    pedal.send([0xb1, 56, 0]);
+
+    expect(pedal.getSnapshot().state).toMatchObject({ gateThreshold: 26, rampSpeed: 10, sensitivity: 100 });
+    expect(pedal.getSnapshot().log.at(-1)?.text).toBe('CC 56 = 0 → Factory Reset → Hidden Options back to defaults');
+
+    pedal.send([0xc1, 9]);
+    expect(pedal.getSnapshot().state.gateThreshold).toBe(90);
+  });
+});
+
 describe('Virtual Pedal: Clean controls', () => {
   it('names the position a toggle is now in', () => {
     const pedal = createVirtualPedal();
@@ -94,7 +112,7 @@ describe('Virtual Pedal: Clean controls', () => {
       'CC 103 = 1 → Swell → On',
       'CC 78 = 64 → Dusty → On · Dusty: limiter is now an overdrive',
       'CC 67 = 1 → Sweep → T',
-      'CC 32 = 2 → Shifty Response → Envelope · Shifty Response has no effect outside the Shifty EQ mode (unverified)',
+      'CC 32 = 2 → Shifty Response → Envelope',
       'CC 106 = 127 → Dynamics Max → On',
     ]);
   });
@@ -119,7 +137,7 @@ describe('Virtual Pedal: Clean controls', () => {
     expect(pedal.getSnapshot().log.map((e) => e.text)).toEqual(['CC 104 = 127 → (not in MIDI map)']);
   });
 
-  it('logs the alternate Swell CC as AUX hold, unverified, changing no state', () => {
+  it('logs the alternate Swell CC as AUX hold, changing no state', () => {
     const pedal = createVirtualPedal();
     const before = pedal.getSnapshot().state;
 
@@ -127,8 +145,8 @@ describe('Virtual Pedal: Clean controls', () => {
     pedal.send([0xb1, 105, 0]);
 
     expect(pedal.getSnapshot().log.map((e) => e.text)).toEqual([
-      'CC 105 = 127 → AUX hold → On (unverified)',
-      'CC 105 = 0 → AUX hold → Off (unverified)',
+      'CC 105 = 127 → AUX hold → On',
+      'CC 105 = 0 → AUX hold → Off',
     ]);
     expect(pedal.getSnapshot().state).toEqual(before);
   });
@@ -238,11 +256,11 @@ describe('Virtual Pedal: log notes (SPEC.md §5.3)', () => {
   });
 
   it('notes Shifty Response has no effect when it changes outside the Shifty EQ mode (unverified, hardware check #11)', () => {
-    expect(textsAfter([0xb1, 32, 3], [0xb1, 32, 3], [0xb1, 22, 1], [0xb1, 32, 0])).toEqual([
-      'CC 32 = 3 → Shifty Response → Envelope · Shifty Response has no effect outside the Shifty EQ mode (unverified)',
-      'CC 32 = 3 → Shifty Response → Envelope',
-      'CC 22 = 1 → Mode → Shifty',
+    expect(textsAfter([0xb1, 32, 0], [0xb1, 32, 0], [0xb1, 22, 1], [0xb1, 32, 3])).toEqual([
+      'CC 32 = 0 → Shifty Response → ASR · Shifty Response has no effect outside the Shifty EQ mode (unverified)',
       'CC 32 = 0 → Shifty Response → ASR',
+      'CC 22 = 1 → Mode → Shifty',
+      'CC 32 = 3 → Shifty Response → Envelope',
     ]);
   });
 

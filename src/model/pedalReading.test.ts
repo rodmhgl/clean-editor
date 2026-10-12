@@ -36,6 +36,11 @@ describe('readMessage', () => {
     expect(readMessage([0xb1, 105, 0], 2)).toEqual({ kind: 'auxHold', on: false });
   });
 
+  it('reads CC 56 at any value as Factory Reset', () => {
+    expect(readMessage([0xb1, 56, 0], 2)).toEqual({ kind: 'factoryReset' });
+    expect(readMessage([0xb1, 56, 127], 2)).toEqual({ kind: 'factoryReset' });
+  });
+
   it('reads a CC outside the MIDI map as unmapped', () => {
     expect(readMessage([0xb1, 1, 7], 2)).toEqual({ kind: 'unmapped', cc: 1, value: 7 });
   });
