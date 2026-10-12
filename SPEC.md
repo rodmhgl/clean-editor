@@ -280,9 +280,9 @@ The layout follows the pedal's geometry, not its graphics:
 ### 5.6 Presets and Library
 
 - **Preset contents:** every `scope: 'preset'` param, which is all knobs, toggles, Hidden Options (with Ramp Speed), dips, Bypass and Swell.
-- **Library list:** name, notes and dates. There's no Effect summary or Effect filter. A short summary could replace it (e.g. "Dusty · Swell Aux · Spread"), built from the active Customize dips.
+- **Library list:** name, notes and dates. There's no Effect summary or Effect filter. A short summary replaces it, built from the active Customize dips in bank order (e.g. "Spread · Swell Aux · Dusty"), and left out when none is on.
 - **Files (ADR 0002):** `*.cleanpreset.json` with `format: "clean-preset"`, and `*.cleanbundle.json` with `format: "clean-bundle"`. `schemaVersion` starts at 1.
-- **Wrong-pedal files:** a file with any other `format` is refused, never loaded best-effort. A `lost-found-*` format gets the message "This is a Lost+Found Preset, open it in the Lost+Found editor".
+- **Wrong-pedal files:** a file with any other `format` is refused, never loaded best-effort. A `lost-found-*` format gets the message "This is a Lost+Found Preset, open it in the Lost+Found editor" (or "…Lost+Found Bundle…" for a Bundle).
 
 ### 5.7 Slots and Slot Map
 
