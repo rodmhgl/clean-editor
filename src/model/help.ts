@@ -1,4 +1,4 @@
-import { PARAMS, type ParamDef, type ParamId } from '../midi/map';
+import { PARAMS, settingLabel, type ParamDef, type ParamId } from '../midi/map';
 import { valueOf, type EditorState } from './core';
 
 // What the help shows for a control (SPEC.md §5.10): its name, CC, current value and meaning, and a
@@ -24,7 +24,7 @@ function meaningOf(param: ParamDef, value: number): string {
     }
     return percent(param, value);
   }
-  return param.values?.find((v) => v.value === value)?.label ?? String(value);
+  return settingLabel(param, value) ?? String(value);
 }
 
 /** Help for a control, read against the editor's current state. */

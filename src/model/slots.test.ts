@@ -2,19 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { SLOTS, isSlot, isToggleSlot, slotNumber, slotReach } from './slots';
 
 describe('Slots', () => {
-  it('has 122 Slots, of which 1–4 are Toggle Slots', () => {
+  it('has 122 Slots, of which 1–2 are Toggle Slots: Clean has no Bank dip', () => {
     expect(SLOTS).toHaveLength(122);
-    expect(SLOTS.filter(isToggleSlot)).toEqual([1, 2, 3, 4]);
+    expect(SLOTS.filter(isToggleSlot)).toEqual([1, 2]);
   });
 
-  it('names the Toggle Slots by toggle side, Bank Slots with sides swapped', () => {
-    expect([1, 2, 3, 4, 5].map(slotReach)).toEqual([
-      'Toggle Right',
-      'Toggle Left',
-      'Toggle Left (Bank)',
-      'Toggle Right (Bank)',
-      'MIDI only',
-    ]);
+  it('names the Toggle Slots by toggle side', () => {
+    expect([1, 2, 3].map(slotReach)).toEqual(['Toggle Right', 'Toggle Left', 'MIDI only']);
   });
 
   it('numbers Slots 1–122 only', () => {

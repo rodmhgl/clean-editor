@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { PARAMS, isOn, type ParamDef, type ParamId } from '../midi/map';
+import { PARAMS, isOn, settingLabel, type ParamDef, type ParamId } from '../midi/map';
 import type { VirtualPedal } from '../midi/transport/virtual';
 
 const params = Object.values(PARAMS) as ParamDef[];
@@ -8,9 +8,6 @@ const TOGGLES = params.filter((p) => p.group === 'toggle');
 const DIPS = params.filter((p) => p.group === 'dipLeft' || p.group === 'dipRight');
 /** Each footswitch's LED: Swell on the left, Bypass on the right. */
 const LEDS = [PARAMS.swell, PARAMS.bypass];
-
-/** The setting's name, e.g. "Shifty". */
-const settingOf = (param: ParamDef, value: number) => param.values?.find((v) => v.value === value)?.label ?? String(value);
 
 export function VirtualPedalView({ pedal }: { pedal: VirtualPedal }) {
   const { state, log } = useSyncExternalStore(pedal.subscribe, pedal.getSnapshot);
@@ -32,7 +29,7 @@ export function VirtualPedalView({ pedal }: { pedal: VirtualPedal }) {
         {TOGGLES.map((p) => [
           <dt key={p.id}>{p.label}</dt>,
           <dd key={`${p.id}-value`}>
-            <output aria-label={p.label}>{settingOf(p, valueOf(p))}</output>
+            <output aria-label={p.label}>{settingLabel(p, valueOf(p)) ?? valueOf(p)}</output>
           </dd>,
         ])}
         {LEDS.map((p) => {

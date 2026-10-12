@@ -4,7 +4,6 @@ import { DipSwitch } from '../DipSwitch';
 import { CcNumber } from '../CcNumber';
 
 /** The labels printed beside each dip. */
-/** The labels printed beside each dip. */
 const SHORT: Partial<Record<PresetParamId, string>> = {
   dynamicsTarget: 'Dyn',
   attackTarget: 'Attack',

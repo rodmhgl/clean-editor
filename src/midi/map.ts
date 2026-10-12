@@ -206,6 +206,11 @@ export function clampToParam(param: ParamDef, value: number): number {
   return Math.min(param.max, Math.max(param.min, Math.round(value)));
 }
 
+/** The name of the setting `value` gives a control with named settings, e.g. "Shifty" or "On"; undefined for a plain level. */
+export function settingLabel(param: ParamDef, value: number): string | undefined {
+  return param.values?.find((v) => v.value === value)?.label;
+}
+
 export function paramByCc(cc: number): ParamDef | undefined {
   return byCc.get(cc);
 }

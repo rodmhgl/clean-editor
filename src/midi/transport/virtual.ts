@@ -3,7 +3,7 @@ import { isToggleSlot } from '../../model/slots';
 import { defaultPedalState, defaultWorkingState, type PedalState, type WorkingState } from '../../model/state';
 import { decode } from '../decode';
 import type { MidiMessage } from '../encode';
-import { DEFAULT_MIDI_CHANNEL, PARAMS, type ParamDef, type PresetParamId } from '../map';
+import { DEFAULT_MIDI_CHANNEL, PARAMS, settingLabel, type ParamDef, type PresetParamId } from '../map';
 import type { MidiPort, MidiTransport } from './types';
 
 export const VIRTUAL_PEDAL_PORT: MidiPort = { id: 'virtual-pedal', name: 'Virtual Pedal' };
@@ -21,8 +21,8 @@ export interface VirtualPedal extends MidiTransport {
 
 /** The named setting a control is now in, e.g. " → Shifty" or " → On"; nothing for a plain level. */
 function settingNote(param: ParamDef, value: number): string {
-  const setting = param.values?.find((v) => v.value === value);
-  return setting ? ` → ${setting.label}` : '';
+  const setting = settingLabel(param, value);
+  return setting ? ` → ${setting}` : '';
 }
 
 const PRESET_PARAM_IDS = Object.keys(defaultWorkingState()) as PresetParamId[];

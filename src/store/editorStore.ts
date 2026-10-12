@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { decode } from '../midi/decode';
 import type { MidiMessage } from '../midi/encode';
-import { isOn, paramByCc, type ParamId } from '../midi/map';
+import { PARAMS, isOn, paramByCc, switchValue, type ParamId } from '../midi/map';
 import { createThrottle } from '../midi/throttle';
 import { VIRTUAL_PEDAL_PORT, createVirtualPedal, type VirtualPedal } from '../midi/transport/virtual';
 import type { MidiPort } from '../midi/transport/types';
@@ -316,7 +316,7 @@ export function createEditorStore(virtualPedal: VirtualPedal, deps: EditorDeps =
       async test() {
         const { setParam } = get();
         const bypass = get().editor.working.bypass;
-        setParam('bypass', isOn(bypass) ? 0 : 127, { undoable: false });
+        setParam('bypass', switchValue(PARAMS.bypass, !isOn(bypass)), { undoable: false });
         await sleep(TEST_HOLD_MS);
         setParam('bypass', bypass, { undoable: false });
       },

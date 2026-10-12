@@ -559,7 +559,7 @@ button:disabled {
   gap: 10px;
 }
 
-.knob-accent-left {
+.knob-accent-accent {
   --knob-accent: var(--accent);
 }
 

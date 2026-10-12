@@ -19,7 +19,7 @@ type Props = {
   readout?: string;
   size?: KnobSize;
   /** Accent knobs use the accent colour; the rest are ink. */
-  accent?: 'left' | 'ink';
+  accent?: 'accent' | 'ink';
 };
 
 export function Knob({ param, value, onChange, caption, readout, size = 'large', accent = 'ink' }: Props) {

@@ -1,4 +1,4 @@
-import { isOn, type ParamDef } from '../midi/map';
+import { isOn, settingLabel, type ParamDef } from '../midi/map';
 import { helpFor } from './help/ControlHelpTip';
 
 type Props = {
@@ -12,7 +12,7 @@ type Props = {
 /** A vertical on/off dip; sends 0 / 127. On is up. */
 export function DipSwitch({ param, value, onChange, short }: Props) {
   const on = isOn(value);
-  const setting = param.values?.find((v) => v.value === value)?.label;
+  const setting = settingLabel(param, value);
   const named = setting && setting !== 'On' && setting !== 'Off' ? ` ${setting}` : '';
   return (
     <button

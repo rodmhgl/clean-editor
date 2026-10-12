@@ -5,8 +5,6 @@ import { SLOT_COUNT } from '../midi/map';
 const TOGGLE_SLOTS: Record<number, { name: string; short: string }> = {
   1: { name: 'Toggle Right', short: 'Toggle R' },
   2: { name: 'Toggle Left', short: 'Toggle L' },
-  3: { name: 'Toggle Left (Bank)', short: 'L · Bank' },
-  4: { name: 'Toggle Right (Bank)', short: 'R · Bank' },
 };
 
 export const SLOTS = Array.from({ length: SLOT_COUNT }, (_, i) => i + 1);
@@ -25,7 +23,7 @@ export function slotReach(slot: number): string {
   return TOGGLE_SLOTS[slot]?.name ?? 'MIDI only';
 }
 
-/** The short form for the Toggle Slot tiles, e.g. "Toggle R" or "L · Bank". */
+/** The short form for the Toggle Slot tiles, e.g. "Toggle R". */
 export function slotReachShort(slot: number): string {
   return TOGGLE_SLOTS[slot]?.short ?? 'MIDI only';
 }
