@@ -1,6 +1,6 @@
 import { decode } from '../midi/decode';
 import type { MidiMessage } from '../midi/encode';
-import { LIVE_PROGRAM, SAVE_TO_SLOT_CC, paramByCc, settingLabel } from '../midi/map';
+import { LIVE_PROGRAM, SAVE_TO_SLOT_CC, SWELL_ALTERNATE_CC, paramByCc, settingLabel } from '../midi/map';
 
 /** The MIDI Monitor shows about this many of the newest outgoing messages. */
 export const MONITOR_ROWS = 15;
@@ -29,11 +29,17 @@ export function describeSent(bytes: MidiMessage): MonitorRow {
     return { type: 'PC', number: String(msg.program), value: '', label };
   }
   if (msg.kind === 'cc') {
-    const param = paramByCc(msg.cc);
-    const named = param && settingLabel(param, msg.value);
-    const label =
-      msg.cc === SAVE_TO_SLOT_CC ? `Store to Slot ${msg.value}` : param ? (named ? `${param.label} · ${named}` : param.label) : '—';
-    return { type: 'CC', number: String(msg.cc), value: String(msg.value), label };
+    return { type: 'CC', number: String(msg.cc), value: String(msg.value), label: ccLabel(msg.cc, msg.value) };
   }
   return { type: '—', number: '', value: '', label: msg.bytes.map((b) => b.toString(16).toUpperCase().padStart(2, '0')).join(' ') };
+}
+
+/** What a CC means: its param and named setting, a Store, AUX hold (SPEC.md §4.4), or '—' outside the MIDI map. */
+function ccLabel(cc: number, value: number): string {
+  if (cc === SAVE_TO_SLOT_CC) return `Store to Slot ${value}`;
+  if (cc === SWELL_ALTERNATE_CC) return 'AUX hold';
+  const param = paramByCc(cc);
+  if (!param) return '—';
+  const named = settingLabel(param, value);
+  return named ? `${param.label} · ${named}` : param.label;
 }

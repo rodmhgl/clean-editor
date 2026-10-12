@@ -122,6 +122,10 @@ export function createVirtualPedal(midiChannel = DEFAULT_MIDI_CHANNEL): VirtualP
           text = `${what} → ${param.label}${settingNote(param, reading.value)}${logNotes(snapshot.state, state)}`;
           break;
         }
+        // What holding AUX does over MIDI is hardware check #4, so the Virtual Pedal only notes it.
+        case 'auxHold':
+          text = `${what} → AUX hold → ${reading.on ? 'On' : 'Off'} (unverified)`;
+          break;
         case 'unmapped':
           text = `${what} → (not in MIDI map)`;
           break;

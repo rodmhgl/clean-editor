@@ -111,16 +111,26 @@ describe('Virtual Pedal: Clean controls', () => {
     }
   });
 
-  it('logs the Alt Menu and the alternate Swell CC as not in the MIDI map', () => {
+  it('logs the Alt Menu as not in the MIDI map', () => {
     const pedal = createVirtualPedal();
 
     pedal.send([0xb1, 104, 127]);
+
+    expect(pedal.getSnapshot().log.map((e) => e.text)).toEqual(['CC 104 = 127 → (not in MIDI map)']);
+  });
+
+  it('logs the alternate Swell CC as AUX hold, unverified, changing no state', () => {
+    const pedal = createVirtualPedal();
+    const before = pedal.getSnapshot().state;
+
     pedal.send([0xb1, 105, 127]);
+    pedal.send([0xb1, 105, 0]);
 
     expect(pedal.getSnapshot().log.map((e) => e.text)).toEqual([
-      'CC 104 = 127 → (not in MIDI map)',
-      'CC 105 = 127 → (not in MIDI map)',
+      'CC 105 = 127 → AUX hold → On (unverified)',
+      'CC 105 = 0 → AUX hold → Off (unverified)',
     ]);
+    expect(pedal.getSnapshot().state).toEqual(before);
   });
 
   it('logs Program Changes as Live or a Slot recall, and ignores other MIDI channels', () => {

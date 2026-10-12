@@ -30,6 +30,12 @@ describe('readMessage', () => {
     expect(readMessage([0xb1, 111, 123], 2)).toEqual({ kind: 'noSuchSlot', via: 'store', slot: 123 });
   });
 
+  it('reads CC 105 as holding AUX, on at ≥1, and never as a param', () => {
+    expect(readMessage([0xb1, 105, 127], 2)).toEqual({ kind: 'auxHold', on: true });
+    expect(readMessage([0xb1, 105, 1], 2)).toEqual({ kind: 'auxHold', on: true });
+    expect(readMessage([0xb1, 105, 0], 2)).toEqual({ kind: 'auxHold', on: false });
+  });
+
   it('reads a CC outside the MIDI map as unmapped', () => {
     expect(readMessage([0xb1, 1, 7], 2)).toEqual({ kind: 'unmapped', cc: 1, value: 7 });
   });

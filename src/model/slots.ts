@@ -1,6 +1,6 @@
 import { SLOT_COUNT } from '../midi/map';
 
-// Slot naming (SPEC.md §3.3, §5.7). Never "Preset 1/2": the pedal's printed labels are reversed relative to Slots.
+// Slot naming (SPEC.md §3.7, §5.7). Never "Preset 1/2": the pedal's printed labels are reversed relative to Slots.
 
 const TOGGLE_SLOTS: Record<number, { name: string; short: string }> = {
   1: { name: 'Toggle Right', short: 'Toggle R' },

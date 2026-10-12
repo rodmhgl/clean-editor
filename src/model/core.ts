@@ -169,6 +169,8 @@ function follow(state: EditorState, bytes: MidiMessage): EditorState {
     case 'store':
       // The editor can't be sure what the pedal held, so it no longer knows what the Slot does.
       return { ...state, slotMap: forgetSlot(state.slotMap, reading.slot) };
+    // A momentary hold that stores nothing, and what it does is unverified (hardware check #4).
+    case 'auxHold':
     case 'ignored':
     case 'unmapped':
     case 'noSuchSlot':
