@@ -154,10 +154,7 @@ function readPreset(file: unknown): ParseResult {
   if ((file.name as string).trim().length > MAX_NAME_LENGTH) {
     warnings.push(`Name longer than ${MAX_NAME_LENGTH} characters: shortened`);
   }
-  const params = readParams(
-    migrateParams(isObject(file.params) ? file.params : {}, file.schemaVersion as number),
-    warnings,
-  );
+  const params = readParams(migrateParams(isObject(file.params) ? file.params : {}, file.schemaVersion as number), warnings);
   const date = (v: unknown) => (typeof v === 'string' ? v : new Date(0).toISOString());
   return {
     ok: true,
