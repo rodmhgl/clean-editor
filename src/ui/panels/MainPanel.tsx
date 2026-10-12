@@ -11,6 +11,7 @@ import { PEDAL_GRID } from './pedalGrid';
 
 type Props = { state: WorkingState; setParam(id: PresetParamId, value: number): void };
 
+/** As they sit on the pedal: two rows of knobs, then the toggles. */
 const [KNOB_TOP, KNOB_MIDDLE, TOGGLES] = PEDAL_GRID;
 const KNOB_ROWS = [KNOB_TOP, KNOB_MIDDLE];
 

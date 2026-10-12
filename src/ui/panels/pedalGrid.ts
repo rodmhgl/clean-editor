@@ -24,3 +24,6 @@ const HIDDEN_UNDER = {
 
 /** The Hidden Options laid out like the pedal, each where its host control sits (SPEC.md §5.5). */
 export const HIDDEN_GRID = PEDAL_GRID.map((row) => row.map((host) => HIDDEN_UNDER[host]));
+
+/** Hosted by no control: on the pedal, Sensitivity sets it while ramping. It sits beside the grid (SPEC.md §5.5). */
+export const HIDDEN_BESIDE_GRID = 'rampSpeed' satisfies PresetParamId;

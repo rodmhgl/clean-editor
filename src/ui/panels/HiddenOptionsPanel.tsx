@@ -3,7 +3,7 @@ import type { WorkingState } from '../../model/state';
 import { HIDDEN_OPTIONS_ID } from '../domIds';
 import { Knob } from '../Knob';
 import { Toggle3 } from '../Toggle3';
-import { HIDDEN_GRID } from './pedalGrid';
+import { HIDDEN_BESIDE_GRID, HIDDEN_GRID } from './pedalGrid';
 
 type Props = { state: WorkingState; setParam(id: PresetParamId, value: number): void };
 
@@ -30,7 +30,7 @@ export function HiddenOptionsPanel({ state, setParam }: Props) {
       </h2>
       <div className="hidden-options-grid">
         {HIDDEN_GRID.flat().map(control)}
-        <div className="hidden-options-aside">{control('rampSpeed')}</div>
+        <div className="hidden-options-aside">{control(HIDDEN_BESIDE_GRID)}</div>
       </div>
     </section>
   );

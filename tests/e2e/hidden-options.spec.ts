@@ -79,12 +79,14 @@ test('setting each Hidden Option is decoded by the Virtual Pedal', async ({ page
   // Shifty Response only matters in the Shifty EQ mode; elsewhere the Virtual Pedal notes it has no effect.
   await editor.getByRole('group', { name: 'Mode' }).getByRole('radio', { name: 'Shifty' }).check();
   const toggles = [
+    ['Envelope Type', 'Combo', 'CC 31 = 2'],
     ['Envelope Type', 'Adaptive', 'CC 31 = 3'],
     ['Envelope Type', 'Analog', 'CC 31 = 1'],
     ['Shifty Response', 'Envelope', 'CC 32 = 3'],
     ['Shifty Response', 'ASR', 'CC 32 = 0'],
     ['Spread Routing', 'EQ', 'CC 33 = 1'],
     ['Spread Routing', 'Volume', 'CC 33 = 3'],
+    ['Spread Routing', 'Both', 'CC 33 = 2'],
   ] as const;
   for (const [name, position, message] of toggles) {
     await panel.getByRole('group', { name }).getByRole('radio', { name: position }).check();

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PARAMS } from '../../midi/map';
-import { HIDDEN_GRID, PEDAL_GRID } from './pedalGrid';
+import { HIDDEN_BESIDE_GRID, HIDDEN_GRID, PEDAL_GRID } from './pedalGrid';
 
 describe('pedal grid', () => {
   it('lays out the knobs and toggles as on the pedal', () => {
@@ -21,7 +21,7 @@ describe('pedal grid', () => {
 
   it('holds every Hidden Option once, leaving Ramp Speed beside the grid', () => {
     const hidden = Object.values(PARAMS)
-      .filter((p) => p.group === 'hidden' && p.id !== 'rampSpeed')
+      .filter((p) => p.group === 'hidden' && p.id !== HIDDEN_BESIDE_GRID)
       .map((p) => p.id);
     expect(HIDDEN_GRID.flat().toSorted()).toEqual(hidden.toSorted());
   });
