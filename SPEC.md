@@ -257,7 +257,7 @@ Clean-specific log notes:
 - "Swell Aux: AUX now triggers manual swells"
 - "Shifty Response has no effect outside the Shifty EQ mode"
 
-Notes about unconfirmed behaviour carry "(unverified)" until their hardware check is resolved. No audio is modelled, and the factory Slots aren't simulated.
+No audio is modelled, and the factory Slots aren't simulated.
 
 ### 5.4 Main editor panel
 

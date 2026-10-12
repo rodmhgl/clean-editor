@@ -30,11 +30,8 @@ const turnedOn = (id: PresetParamId) => (before: PedalState, after: PedalState) 
 /** Mode's Shifty position, as the pedal state holds it. */
 const SHIFTY = PARAMS.mode.values[0]!.value;
 
-/**
- * What a message did beyond setting its control, noted when it starts to apply (SPEC.md §5.3). `unverified` names
- * the hardware check that must confirm it; until then the note says so.
- */
-const NOTES: { applies(before: PedalState, after: PedalState): boolean; text: string; unverified?: number }[] = [
+/** What a message did beyond setting its control, noted when it starts to apply (SPEC.md §5.3). */
+const NOTES: { applies(before: PedalState, after: PedalState): boolean; text: string }[] = [
   {
     // Any target dip on engages ramping; the Ramping control (CC 52) does not.
     applies: (before, after) => !isRampingEngaged(before) && isRampingEngaged(after),
@@ -46,14 +43,13 @@ const NOTES: { applies(before: PedalState, after: PedalState): boolean; text: st
   {
     applies: (before, after) => before.shiftyResponse !== after.shiftyResponse && after.mode !== SHIFTY,
     text: 'Shifty Response has no effect outside the Shifty EQ mode',
-    unverified: 11,
   },
 ];
 
 /** The notes a change of state earns, e.g. " · Dusty: limiter is now an overdrive"; nothing if none apply. */
 function logNotes(before: PedalState, after: PedalState): string {
   return NOTES.filter((n) => n.applies(before, after))
-    .map((n) => ` · ${n.text}${n.unverified ? ' (unverified)' : ''}`)
+    .map((n) => ` · ${n.text}`)
     .join('');
 }
 

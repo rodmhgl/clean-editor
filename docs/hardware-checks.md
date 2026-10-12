@@ -1,12 +1,6 @@
 # Hardware checks
 
-Pedal behaviour the manuals leave unclear. Confirm each on a real Clean before release.
-
-## Open
-
-11. **Shifty Response outside Shifty.** Does Shifty Response really have no effect outside the Shifty EQ mode (the Virtual Pedal notes this as unverified)? Split from #3.
-
-## Resolved
+Pedal behaviour the manuals leave unclear, confirmed on a real Clean. All are resolved.
 
 1. **Save via CC 111.** Does CC 111 = n save the current state to Slot n without the Alt Menu (CC 104) or held footswitches? Does a later PC n recall exactly that state?
    - Yes to both.
@@ -53,3 +47,5 @@ Pedal behaviour the manuals leave unclear. Confirm each on a real Clean before r
    - As the manual says: 0 = off, ≥1 = on.
 10. **Dynamics zones.** The help names the zone Dynamics is in: compression below noon, limiting from noon, and sag from about 3 o'clock (CC 14 ≥ 102), a boundary read by eye from the manual. Where does sag become audible over MIDI?
    - Sag is clearly heard in the last 20% of the sweep, from about 105, and faintly below that. The editor keeps 102 as the boundary.
+11. **Shifty Response outside Shifty.** Does Shifty Response have any effect outside the Shifty EQ mode? Split from #3.
+   - No: it does nothing unless Mode is Shifty.
