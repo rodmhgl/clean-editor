@@ -1,7 +1,5 @@
 import { useEffect } from 'react';
 import { DATA_BUTTON_ID, DATA_DRAWER_ID, HIDDEN_OPTIONS_ID, drawerTabId } from './domIds';
-import { CHANNEL_PARAMS } from '../midi/map';
-import type { Channel } from '../model/derive';
 import { useEditorStore } from '../store/editorStore';
 import { useLayoutStore } from '../store/layoutStore';
 import { libraryReachable, useLibraryStore } from '../store/library';
@@ -10,9 +8,7 @@ type KeyLike = Pick<KeyboardEvent, 'key' | 'metaKey' | 'ctrlKey' | 'shiftKey' | 
 
 type Command = 'save' | 'sendAll' | 'hiddenOptions';
 
-export type Shortcut =
-  | { type: 'undo' | 'redo' | 'help' | Command }
-  | { type: 'toggle'; channel: Channel; position: 1 | 2 | 3 };
+export type Shortcut = { type: 'undo' | 'redo' | 'help' | Command };
 
 /** ⌘ (Ctrl elsewhere) + key. */
 const COMMANDS: Record<string, Command> = { s: 'save', e: 'sendAll', h: 'hiddenOptions' };
@@ -20,11 +16,11 @@ const COMMANDS: Record<string, Command> = { s: 'save', e: 'sendAll', h: 'hiddenO
 /** Fields whose own text undo ⌘Z should reach instead. */
 const TEXT_EDIT = 'input:not([type="checkbox"], [type="radio"], [type="range"], [type="button"]), textarea, [contenteditable]';
 
-/** Fields where 1–6 and ? are typed (or pick an option) rather than acting as shortcuts. */
+/** Fields where ? is typed (or picks an option) rather than acting as a shortcut. */
 const TEXT_ENTRY = `${TEXT_EDIT}, select`;
 
 /** Where a key belongs to the focused field instead. ⌘S, ⌘E and ⌘H mean nothing to a field, so work everywhere. */
-const TEXT_OWNS: Partial<Record<Shortcut['type'], string>> = { undo: TEXT_EDIT, redo: TEXT_EDIT, help: TEXT_ENTRY, toggle: TEXT_ENTRY };
+const TEXT_OWNS: Partial<Record<Shortcut['type'], string>> = { undo: TEXT_EDIT, redo: TEXT_EDIT, help: TEXT_ENTRY };
 
 /**
  * The editor's keyboard shortcuts (SPEC.md §5.9, §5.11), with ⌘ on a Mac and Ctrl elsewhere. Held keys repeat only
@@ -40,10 +36,7 @@ export function shortcutFor(e: KeyLike, mac: boolean): Shortcut | null {
     return type && !e.shiftKey && !e.repeat ? { type } : null;
   }
   if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return null;
-  if (key === '?') return { type: 'help' };
-  const digit = Number(key);
-  if (key.length !== 1 || !(digit >= 1 && digit <= 6)) return null;
-  return { type: 'toggle', channel: digit <= 3 ? 'L' : 'R', position: (((digit - 1) % 3) + 1) as 1 | 2 | 3 };
+  return key === '?' ? { type: 'help' } : null;
 }
 
 /** ⌘S: writes the Working State back to its Preset, opening the Library only when that needs the user. */
@@ -90,9 +83,6 @@ function run(shortcut: Shortcut) {
       return focusHiddenOptions();
     case 'help':
       return toggleHelp();
-    case 'toggle':
-      // Only the toggle: a Swap dip is never changed from here (SPEC.md §5.11).
-      return editor.setParam(CHANNEL_PARAMS[shortcut.channel].toggle, shortcut.position);
   }
 }
 

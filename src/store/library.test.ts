@@ -268,12 +268,12 @@ describe('the remembered Library folder', () => {
     await launch();
     // The last session's Working State, restored before the folder opened.
     library.setState({ source: { presetId: shimmer.id, name: shimmer.name, params: shimmer.params } });
-    editor.getState().setParam('glue', 100);
+    editor.getState().setParam('envelopeBalance', 100);
 
     expect(await library.getState().save()).toBe(true);
 
     expect(asked.count).toBe(1);
-    expect(presetIn(files, 'shimmer-tape.lfpreset.json').params.glue).toBe(100);
+    expect(presetIn(files, 'shimmer-tape.lfpreset.json').params.envelopeBalance).toBe(100);
     expect(library.getState()).toMatchObject({ folderName: 'My Presets', remembered: null });
   });
 
@@ -338,7 +338,7 @@ describe('Save As', () => {
     const { folder, files } = memoryFolder();
     await setup(folder);
     expect(workingLabel()).toBe('Untitled');
-    editor.getState().setParam('lModify', 90);
+    editor.getState().setParam('attack', 90);
     expect(workingLabel()).toBe('Untitled •');
 
     await library.getState().saveAs('  Shimmer Tape ');
@@ -350,7 +350,7 @@ describe('Save As', () => {
       notes: '',
       createdAt: '2026-10-05T00:00:00.000Z',
       modifiedAt: '2026-10-05T00:00:00.000Z',
-      params: { ...defaultWorkingState(), lModify: 90 },
+      params: { ...defaultWorkingState(), attack: 90 },
     });
     expect(library.getState().presets.map((p) => p.preset.name)).toEqual(['Shimmer Tape']);
     expect(workingLabel()).toBe('Shimmer Tape');
@@ -382,15 +382,15 @@ describe('the modified marker', () => {
   it('shows after an edit and clears when the edit is put back', async () => {
     await setup(memoryFolder().folder);
     await library.getState().saveAs('Shimmer Tape');
-    editor.getState().setParam('mix', 100);
+    editor.getState().setParam('sensitivity', 100);
     expect(workingLabel()).toBe('Shimmer Tape •');
-    editor.getState().setParam('mix', 64);
+    editor.getState().setParam('sensitivity', 77);
     expect(workingLabel()).toBe('Shimmer Tape');
   });
 
   it('ignores Performance Controls', async () => {
     await setup(memoryFolder().folder);
-    editor.getState().setParam('lHold', 127);
+    editor.getState().setParam('dynamicsMax', 127);
     editor.getState().setParam('expression', 20);
     expect(workingLabel()).toBe('Untitled');
   });
@@ -398,22 +398,22 @@ describe('the modified marker', () => {
 
 describe('recalling a Preset', () => {
   it('makes it the Working State and sends it to the pedal', async () => {
-    const shimmer = preset('Shimmer Tape', { lModify: 90, routing: 2, lSwap: 127, rFootswitch: 127 });
+    const shimmer = preset('Shimmer Tape', { attack: 90, mode: 1, sidechain: 127, bypass: 0 });
     const { folder } = memoryFolder({ 'shimmer-tape.lfpreset.json': serializePreset(shimmer) });
     await setup(folder);
-    editor.getState().setParam('mix', 10);
+    editor.getState().setParam('sensitivity', 10);
 
     await library.getState().recall(shimmer.id);
 
     expect(editor.getState().editor.working).toEqual(shimmer.params);
     expect(workingLabel()).toBe('Shimmer Tape');
     const pedal = virtualPedal.getSnapshot().state;
-    expect(pedal).toMatchObject({ lModify: 90, routing: 2, lSwap: 127, rFootswitch: 127, mix: 64 });
+    expect(pedal).toMatchObject({ attack: 90, mode: 1, sidechain: 127, bypass: 0, sensitivity: 77 });
     expect(editor.getState().editor.sync).toBe('inSync');
   });
 
   it('is Possibly Stale until its Send All has finished', async () => {
-    const shimmer = preset('Shimmer Tape', { mix: 99 });
+    const shimmer = preset('Shimmer Tape', { sensitivity: 99 });
     await setup(memoryFolder({ 's.lfpreset.json': serializePreset(shimmer) }).folder);
     markInSync();
 
@@ -424,14 +424,14 @@ describe('recalling a Preset', () => {
   });
 
   it('leaves the pedal Possibly Stale when the output is unplugged', async () => {
-    const shimmer = preset('Shimmer Tape', { mix: 99 });
+    const shimmer = preset('Shimmer Tape', { sensitivity: 99 });
     await setup(memoryFolder({ 's.lfpreset.json': serializePreset(shimmer) }).folder);
     editor.setState({ outputId: 'gone' });
     markInSync();
 
     await library.getState().recall(shimmer.id);
 
-    expect(editor.getState().editor.working.mix).toBe(99);
+    expect(editor.getState().editor.working.sensitivity).toBe(99);
     expect(editor.getState().editor.sync).toBe('possiblyStale');
   });
 });
@@ -440,13 +440,13 @@ describe('New', () => {
   it('starts an Untitled Working State from the defaults and sends it', async () => {
     await setup(memoryFolder().folder);
     await library.getState().saveAs('Shimmer Tape');
-    editor.getState().setParam('blend', 3);
+    editor.getState().setParam('eq', 3);
 
     await library.getState().newWorkingState();
 
     expect(editor.getState().editor.working).toEqual(defaultWorkingState());
     expect(workingLabel()).toBe('Untitled');
-    expect(virtualPedal.getSnapshot().state.blend).toBe(defaultWorkingState().blend);
+    expect(virtualPedal.getSnapshot().state.eq).toBe(defaultWorkingState().eq);
   });
 });
 
@@ -456,7 +456,7 @@ describe('Save', () => {
     const { folder, files } = memoryFolder({ 'shimmer-tape.lfpreset.json': serializePreset(shimmer) });
     await setup(folder);
     await library.getState().recall(shimmer.id);
-    editor.getState().setParam('glue', 100);
+    editor.getState().setParam('envelopeBalance', 100);
 
     expect(await library.getState().save()).toBe(true);
 
@@ -464,16 +464,16 @@ describe('Save', () => {
     expect(presetIn(files, 'shimmer-tape.lfpreset.json')).toEqual({
       ...shimmer,
       modifiedAt: '2026-10-05T00:00:00.000Z',
-      params: { ...shimmer.params, glue: 100 },
+      params: { ...shimmer.params, envelopeBalance: 100 },
     });
-    expect(library.getState().presets[0]!.preset.params.glue).toBe(100);
+    expect(library.getState().presets[0]!.preset.params.envelopeBalance).toBe(100);
     expect(workingLabel()).toBe('Shimmer Tape');
   });
 
   it('asks for a name instead when the Working State has no Preset', async () => {
     const { folder, files } = memoryFolder();
     await setup(folder);
-    editor.getState().setParam('glue', 100);
+    editor.getState().setParam('envelopeBalance', 100);
 
     expect(await library.getState().save()).toBe(false);
     expect(files).toEqual({});
@@ -527,7 +527,7 @@ describe('Rename', () => {
 
 describe('Duplicate', () => {
   it('writes a copy as a new Preset and leaves the Working State alone', async () => {
-    const shimmer = preset('Shimmer Tape', { mix: 20 });
+    const shimmer = preset('Shimmer Tape', { sensitivity: 20 });
     const { folder, files } = memoryFolder({ 'shimmer-tape.lfpreset.json': serializePreset(shimmer) });
     await setup(folder);
     await library.getState().recall(shimmer.id);
@@ -565,7 +565,7 @@ describe('Delete', () => {
 
 describe('Slots', () => {
   it('stores the Working State linked to the Preset it came from', async () => {
-    const shimmer = preset('Shimmer Tape', { mix: 20 });
+    const shimmer = preset('Shimmer Tape', { sensitivity: 20 });
     await setup(memoryFolder({ 's.lfpreset.json': serializePreset(shimmer) }).folder);
     await library.getState().recall(shimmer.id);
 
@@ -588,7 +588,7 @@ describe('Slots', () => {
   });
 
   it('recalling a known Slot makes the Working State belong to its Preset, unmodified', async () => {
-    const shimmer = preset('Shimmer Tape', { mix: 20 });
+    const shimmer = preset('Shimmer Tape', { sensitivity: 20 });
     await setup(memoryFolder({ 's.lfpreset.json': serializePreset(shimmer) }).folder);
     await library.getState().recall(shimmer.id);
     await library.getState().storeSlot(9);
@@ -602,22 +602,22 @@ describe('Slots', () => {
   });
 
   it('recalling a Slot whose Preset has changed since shows the Working State as modified from it', async () => {
-    const shimmer = preset('Shimmer Tape', { mix: 20 });
+    const shimmer = preset('Shimmer Tape', { sensitivity: 20 });
     await setup(memoryFolder({ 's.lfpreset.json': serializePreset(shimmer) }).folder);
     await library.getState().recall(shimmer.id);
     await library.getState().storeSlot(9);
-    editor.getState().setParam('mix', 99);
+    editor.getState().setParam('sensitivity', 99);
     await library.getState().save();
 
     library.getState().recallSlot(9);
 
-    expect(editor.getState().editor.working.mix).toBe(20);
-    expect(library.getState().source).toMatchObject({ presetId: shimmer.id, params: { mix: 99 } });
+    expect(editor.getState().editor.working.sensitivity).toBe(20);
+    expect(library.getState().source).toMatchObject({ presetId: shimmer.id, params: { sensitivity: 99 } });
     expect(isModified(editor.getState().editor.working, library.getState().source)).toBe(true);
   });
 
   it('recalling an unknown Slot leaves the Working State and its Preset alone', async () => {
-    const shimmer = preset('Shimmer Tape', { mix: 20 });
+    const shimmer = preset('Shimmer Tape', { sensitivity: 20 });
     await setup(memoryFolder({ 's.lfpreset.json': serializePreset(shimmer) }).folder);
     await library.getState().recall(shimmer.id);
     const source = library.getState().source;
@@ -629,7 +629,7 @@ describe('Slots', () => {
   });
 
   it('a stored Slot outlives its Preset, keeping the name it was stored with', async () => {
-    const shimmer = preset('Shimmer Tape', { mix: 20 });
+    const shimmer = preset('Shimmer Tape', { sensitivity: 20 });
     await setup(memoryFolder({ 's.lfpreset.json': serializePreset(shimmer) }).folder);
     await library.getState().recall(shimmer.id);
     await library.getState().storeSlot(9);
@@ -638,24 +638,24 @@ describe('Slots', () => {
 
     library.getState().recallSlot(9);
 
-    expect(editor.getState().editor.working.mix).toBe(20);
+    expect(editor.getState().editor.working.sensitivity).toBe(20);
     expect(editor.getState().editor.sync).toBe('inSync');
     expect(library.getState().source).toMatchObject({ presetId: null, name: 'Shimmer Tape' });
   });
 
   it('re-stores a Slot whose Preset changed since: the Preset becomes the Working State and the snapshot', async () => {
-    const shimmer = preset('Shimmer Tape', { mix: 20 });
+    const shimmer = preset('Shimmer Tape', { sensitivity: 20 });
     await setup(memoryFolder({ 's.lfpreset.json': serializePreset(shimmer) }).folder);
     await library.getState().recall(shimmer.id);
     await library.getState().storeSlot(9);
-    editor.getState().setParam('mix', 99);
+    editor.getState().setParam('sensitivity', 99);
     await library.getState().save();
     await library.getState().newWorkingState();
 
     expect(await library.getState().reStoreSlot(9)).toBe(true);
 
-    expect(editor.getState().editor.working.mix).toBe(99);
-    expect(editor.getState().editor.slotMap[9]?.snapshot.mix).toBe(99);
+    expect(editor.getState().editor.working.sensitivity).toBe(99);
+    expect(editor.getState().editor.slotMap[9]?.snapshot.sensitivity).toBe(99);
     expect(library.getState().source).toMatchObject({ presetId: shimmer.id, name: 'Shimmer Tape' });
     expect(virtualPedal.getSnapshot().log.at(-1)?.text).toBe('CC 111 = 9 → stored in Slot 9');
   });
@@ -692,7 +692,7 @@ describe('the browser storage Library', () => {
 
 describe('Export', () => {
   it('hands a Preset to the browser to save as its own Preset file', async () => {
-    const shimmer = preset('Shimmer Tape', { mix: 20 });
+    const shimmer = preset('Shimmer Tape', { sensitivity: 20 });
     await setup(memoryFolder({ 's.lfpreset.json': serializePreset(shimmer) }).folder);
 
     library.getState().exportPreset(shimmer.id);
@@ -728,7 +728,7 @@ describe('Import', () => {
     const { folder, files } = memoryFolder();
     await setup(folder);
     const bundle = JSON.parse(serializeBundle('Shared', [preset('A'), preset('B')], '2026-10-01T00:00:00.000Z'));
-    delete bundle.presets[1].params.mix;
+    delete bundle.presets[1].params.sensitivity;
 
     await library.getState().importFiles([
       importFile('c.lfpreset.json', serializePreset(preset('C'))),
@@ -747,13 +747,13 @@ describe('Import', () => {
       replaced: 0,
       keptBoth: 0,
       skipped: 0,
-      problems: ['shared.lfbundle.json: B: mix missing: set to 64', 'notes.json: Not a Preset or Bundle file'],
+      problems: ['shared.lfbundle.json: B: sensitivity missing: set to 77', 'notes.json: Not a Preset or Bundle file'],
     });
     expect(library.getState().conflicts).toEqual([]);
   });
 
   it('skips a Preset identical to one already in the Library, whatever its dates', async () => {
-    const shimmer = preset('Shimmer Tape', { mix: 20 });
+    const shimmer = preset('Shimmer Tape', { sensitivity: 20 });
     const { folder, files } = memoryFolder({ 's.lfpreset.json': serializePreset(shimmer) });
     await setup(folder);
 
@@ -778,10 +778,10 @@ describe('Import', () => {
   });
 
   it('asks about a different Preset with an id already in the Library, writing nothing until answered', async () => {
-    const shimmer = preset('Shimmer Tape', { mix: 20 });
+    const shimmer = preset('Shimmer Tape', { sensitivity: 20 });
     const { folder, files } = memoryFolder({ 's.lfpreset.json': serializePreset(shimmer) });
     await setup(folder);
-    const incoming = { ...shimmer, name: 'Glass Choir', params: { ...shimmer.params, mix: 99 } };
+    const incoming = { ...shimmer, name: 'Glass Choir', params: { ...shimmer.params, sensitivity: 99 } };
 
     await library.getState().importFiles([importFile('g.lfpreset.json', serializePreset(incoming))]);
 
@@ -790,12 +790,12 @@ describe('Import', () => {
   });
 
   it('Replace writes over the Preset, keeping its id so Slot Map links survive', async () => {
-    const shimmer = preset('Shimmer Tape', { mix: 20 });
+    const shimmer = preset('Shimmer Tape', { sensitivity: 20 });
     const { folder, files } = memoryFolder({ 'shimmer-tape.lfpreset.json': serializePreset(shimmer) });
     await setup(folder);
     await library.getState().recall(shimmer.id);
     await library.getState().storeSlot(9);
-    const incoming = { ...shimmer, name: 'Glass Choir', params: { ...shimmer.params, mix: 99 } };
+    const incoming = { ...shimmer, name: 'Glass Choir', params: { ...shimmer.params, sensitivity: 99 } };
     await library.getState().importFiles([importFile('g.lfpreset.json', serializePreset(incoming))]);
 
     await library.getState().resolveConflicts('replace', false);
@@ -810,9 +810,9 @@ describe('Import', () => {
   });
 
   it('adds a Preset deleted while the question waited, whatever the answer', async () => {
-    const shimmer = preset('Shimmer Tape', { mix: 20 });
+    const shimmer = preset('Shimmer Tape', { sensitivity: 20 });
     await setup(memoryFolder({ 'shimmer-tape.lfpreset.json': serializePreset(shimmer) }).folder);
-    const incoming = { ...shimmer, params: { ...shimmer.params, mix: 99 } };
+    const incoming = { ...shimmer, params: { ...shimmer.params, sensitivity: 99 } };
     await library.getState().importFiles([importFile('s.lfpreset.json', serializePreset(incoming))]);
     await library.getState().deletePreset(shimmer.id);
 
@@ -823,14 +823,14 @@ describe('Import', () => {
   });
 
   it('Keep Both adds the incoming Preset with a new id', async () => {
-    const shimmer = preset('Shimmer Tape', { mix: 20 });
+    const shimmer = preset('Shimmer Tape', { sensitivity: 20 });
     await setup(memoryFolder({ 'shimmer-tape.lfpreset.json': serializePreset(shimmer) }).folder);
-    const incoming = { ...shimmer, params: { ...shimmer.params, mix: 99 } };
+    const incoming = { ...shimmer, params: { ...shimmer.params, sensitivity: 99 } };
     await library.getState().importFiles([importFile('s.lfpreset.json', serializePreset(incoming))]);
 
     await library.getState().resolveConflicts('keepBoth', false);
 
-    expect(library.getState().presets.map((p) => [p.preset.id, p.preset.params.mix, p.fileName])).toEqual([
+    expect(library.getState().presets.map((p) => [p.preset.id, p.preset.params.sensitivity, p.fileName])).toEqual([
       [shimmer.id, 20, 'shimmer-tape.lfpreset.json'],
       ['new-1', 99, 'shimmer-tape-2.lfpreset.json'],
     ]);
@@ -838,11 +838,11 @@ describe('Import', () => {
   });
 
   it('answers one conflict at a time, or all that are left at once', async () => {
-    const [a, b, c] = ['A', 'B', 'C'].map((name) => preset(name, { mix: 20 }));
+    const [a, b, c] = ['A', 'B', 'C'].map((name) => preset(name, { sensitivity: 20 }));
     await setup(
       memoryFolder(Object.fromEntries([a, b, c].map((p) => [`${p!.name}.lfpreset.json`, serializePreset(p!)]))).folder,
     );
-    const changed = [a, b, c].map((p) => ({ ...p!, params: { ...p!.params, mix: 99 } }));
+    const changed = [a, b, c].map((p) => ({ ...p!, params: { ...p!.params, sensitivity: 99 } }));
     await library.getState().importFiles([importFile('x.lfbundle.json', serializeBundle('X', changed, ''))]);
     expect(library.getState().conflicts.map((x) => x.incoming.name)).toEqual(['A', 'B', 'C']);
 
@@ -852,7 +852,7 @@ describe('Import', () => {
 
     expect(library.getState().conflicts).toEqual([]);
     expect(library.getState().importReport).toMatchObject({ replaced: 2, keptBoth: 1 });
-    expect(library.getState().presets.map((p) => [p.preset.name, p.preset.params.mix])).toEqual([
+    expect(library.getState().presets.map((p) => [p.preset.name, p.preset.params.sensitivity])).toEqual([
       ['A', 20],
       ['A', 99],
       ['B', 99],
@@ -861,7 +861,7 @@ describe('Import', () => {
   });
 
   it('round-trips a whole Library through a Bundle', async () => {
-    const presets = [preset('A', { mix: 1 }), preset('B', { lModify: 90 })];
+    const presets = [preset('A', { sensitivity: 1 }), preset('B', { attack: 90 })];
     await setup(memoryFolder(Object.fromEntries(presets.map((p) => [`${p.name}.json`, serializePreset(p)]))).folder);
     library.getState().exportBundle();
 

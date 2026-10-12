@@ -7,7 +7,7 @@ import {
   type PresetParamId,
 } from '../midi/map';
 
-// Raw controls only; Mode, Variant and Effect are derived (ADR 0001).
+// Raw controls only: the values the editor sends (ADR 0001).
 export type WorkingState = Record<PresetParamId, number>;
 
 /** Performance Controls: sent to the pedal but never stored in a Preset. Raw values, like the Working State. */

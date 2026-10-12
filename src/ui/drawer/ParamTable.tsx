@@ -1,48 +1,28 @@
 import type { CSSProperties } from 'react';
-import { CHANNEL_PARAMS, MODIFY_NOON, PARAMS, isOn, type PresetParamId } from '../../midi/map';
+import { PARAMS, isOn, type ParamDef, type PresetParamId } from '../../midi/map';
 import type { WorkingState } from '../../model/state';
 import { helpFor } from '../help/ControlHelpTip';
 import { useValueDrag } from '../useValueDrag';
 
-/** Main knobs, then Hidden Options. */
-const ROWS: PresetParamId[] = [
-  'lTime',
-  'lModify',
-  'mix',
-  'blend',
-  'rModify',
-  'rTime',
-  'lAlt',
-  'lEq',
-  'spill',
-  'glue',
-  'rEq',
-  'wetVolume',
-  'rampSpeed',
-  'rAlt',
-];
+/** Main knobs, then Hidden Options: every continuous Preset control, in MIDI map order. */
+const ROWS = (Object.values(PARAMS) as ParamDef[])
+  .filter((p) => p.kind === 'continuous' && p.scope === 'preset')
+  .sort((a, b) => Number(a.group === 'hidden') - Number(b.group === 'hidden'))
+  .map((p) => p.id as PresetParamId);
 
 /** The Ramp / Expression target dip for each knob that has one (CC 61–65). */
 const TARGET_DIP: Partial<Record<PresetParamId, PresetParamId>> = {
-  lTime: 'lTimeTarget',
-  lModify: 'lModifyTarget',
-  blend: 'blendTarget',
-  rModify: 'rModifyTarget',
-  rTime: 'rTimeTarget',
+  dynamics: 'dynamicsTarget',
+  attack: 'attackTarget',
+  eq: 'eqTarget',
+  dry: 'dryTarget',
+  wet: 'wetTarget',
 };
-
-const BIPOLAR = new Set<PresetParamId>([CHANNEL_PARAMS.L.modify, CHANNEL_PARAMS.R.modify]);
-
-function side(id: PresetParamId): 'left' | 'right' | 'master' {
-  if ((Object.values(CHANNEL_PARAMS.L) as string[]).includes(id)) return 'left';
-  if ((Object.values(CHANNEL_PARAMS.R) as string[]).includes(id)) return 'right';
-  return 'master';
-}
 
 type Props = { state: WorkingState; setParam(id: PresetParamId, value: number): void };
 
 function ValueBar({ id, state, setParam }: Props & { id: PresetParamId }) {
-  const param = PARAMS[id];
+  const param: ParamDef = PARAMS[id];
   const value = state[id];
   const input = useValueDrag<HTMLDivElement>(param, value, (v) => setParam(id, v));
   const pct = (v: number) => `${((v - param.min) / (param.max - param.min)) * 100}%`;
@@ -57,10 +37,10 @@ function ValueBar({ id, state, setParam }: Props & { id: PresetParamId }) {
       aria-valuemax={param.max}
       aria-valuenow={value}
       {...helpFor(param)}
-      style={{ '--bar-fill': pct(value), '--bar-noon': pct(MODIFY_NOON) } as CSSProperties}
+      style={{ '--bar-fill': pct(value), ...(param.detent !== undefined && { '--bar-noon': pct(param.detent) }) } as CSSProperties}
     >
       <span className="value-bar-fill" />
-      {BIPOLAR.has(id) && <span className="value-bar-noon" />}
+      {param.detent !== undefined && <span className="value-bar-noon" />}
     </div>
   );
 }
@@ -88,7 +68,7 @@ export function ParamTable({ state, setParam }: Props) {
           const param = PARAMS[id];
           const dip = TARGET_DIP[id];
           return (
-            <tr key={id} className={`param-row is-${side(id)}`}>
+            <tr key={id} className={`param-row is-${param.group}`}>
               <th scope="row">
                 <span className="param-swatch" aria-hidden="true" />
                 {param.label}

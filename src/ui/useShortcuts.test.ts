@@ -47,19 +47,8 @@ describe('shortcutFor', () => {
     expect(shortcutFor(key('r', { ctrlKey: true, repeat: true }), PC)).toBeNull();
   });
 
-  it('sets the L toggle with 1/2/3 and the R toggle with 4/5/6', () => {
-    expect(shortcutFor(key('1'), PC)).toEqual({ type: 'toggle', channel: 'L', position: 1 });
-    expect(shortcutFor(key('3'), PC)).toEqual({ type: 'toggle', channel: 'L', position: 3 });
-    expect(shortcutFor(key('4'), PC)).toEqual({ type: 'toggle', channel: 'R', position: 1 });
-    expect(shortcutFor(key('6'), PC)).toEqual({ type: 'toggle', channel: 'R', position: 3 });
-    expect(shortcutFor(key('0'), PC)).toBeNull();
-    expect(shortcutFor(key('7'), PC)).toBeNull();
-  });
-
-  it('leaves 1–6 with a modifier, or held, to the browser', () => {
-    expect(shortcutFor(key('1', { ctrlKey: true }), PC)).toBeNull();
-    expect(shortcutFor(key('1', { altKey: true }), PC)).toBeNull();
-    expect(shortcutFor(key('2', { repeat: true }), PC)).toBeNull();
+  it('has no number-key shortcuts: Clean has no toggle keys', () => {
+    for (const digit of ['1', '3', '6']) expect(shortcutFor(key(digit), PC)).toBeNull();
   });
 
   it('opens Help with ?', () => {

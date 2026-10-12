@@ -6,25 +6,23 @@ import { CcNumber } from './CcNumber';
 
 const SWEEP_DEG = 270;
 
-/** 92 px Channel knobs, 84 px Mix/Blend, 44 px Hidden Options. */
+/** 92 px, 84 px or 44 px. */
 export type KnobSize = 'large' | 'medium' | 'small';
 
 type Props = {
   param: ParamDef;
   value: number;
   onChange(value: number): void;
-  /** Visible caption; defaults to the parameter label. Follows the Effect for Channel knobs. */
+  /** Visible caption; defaults to the parameter label. */
   caption?: string;
   /** Spoken readout; defaults to the raw value. */
   readout?: string;
-  /** Marks noon, with A on the left and B on the right (Modify). */
-  bipolar?: boolean;
   size?: KnobSize;
-  /** Left Channel knobs are amber; Right and master are ink. */
-  accent?: 'left' | 'ink';
+  /** Accent knobs use the accent colour; the rest are ink. */
+  accent?: 'accent' | 'ink';
 };
 
-export function Knob({ param, value, onChange, caption, readout, bipolar, size = 'large', accent = 'ink' }: Props) {
+export function Knob({ param, value, onChange, caption, readout, size = 'large', accent = 'ink' }: Props) {
   const input = useValueDrag<HTMLDivElement>(param, value, onChange);
   const deg = ((value - param.min) / (param.max - param.min)) * SWEEP_DEG;
   const style = { '--knob-deg': `${deg}deg`, '--knob-angle': `${deg - SWEEP_DEG / 2}deg` } as CSSProperties;
@@ -46,12 +44,6 @@ export function Knob({ param, value, onChange, caption, readout, bipolar, size =
         <span className="knob-disc" aria-hidden="true">
           <span className="knob-pointer" />
         </span>
-        {bipolar && (
-          <>
-            <span className="knob-side knob-side-a" aria-hidden="true">A</span>
-            <span className="knob-side knob-side-b" aria-hidden="true">B</span>
-          </>
-        )}
       </div>
       <div className="knob-text">
         <div className="knob-label">{caption ?? param.label}</div>

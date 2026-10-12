@@ -114,7 +114,7 @@ export function ConnectionBar() {
           type="button"
           className="text-button"
           disabled={!connected || testing}
-          title="Turns the R Footswitch on, then off, so you can see its LED change."
+          title="Flips Bypass, then puts it back, so you can see the LED change."
           onClick={async () => {
             setTesting(true);
             await test();
@@ -138,7 +138,7 @@ export function ConnectionBar() {
           aria-expanded={helpOpen}
           aria-controls={DATA_DRAWER_ID}
           aria-keyshortcuts="?"
-          title="Effects, Getting connected, and how to see any control’s help. Shortcut: ?"
+          title="Getting connected, and how to see any control’s help. Shortcut: ?"
           onClick={toggleHelp}
         >
           Help ?

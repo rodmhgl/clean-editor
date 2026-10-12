@@ -35,7 +35,7 @@ test('save, edit and recall round-trip the Working State and the Virtual Pedal',
   const pedal = page.getByRole('region', { name: 'Virtual Pedal' });
   const drawer = page.getByRole('complementary', { name: 'Data' });
   const presets = drawer.getByRole('list', { name: 'Presets' });
-  const lToggle = editor.getByRole('group', { name: 'L Mode toggle' });
+  const release = editor.getByRole('group', { name: 'Release' });
 
   await page.getByRole('button', { name: /^Data/ }).click();
   await drawer.getByRole('tab', { name: 'Library' }).click();
@@ -44,9 +44,9 @@ test('save, edit and recall round-trip the Working State and the Virtual Pedal',
   await expect(workingState).toHaveText('Untitled');
 
   // Edit, then Save: the Working State has no Preset yet, so Save asks for a name.
-  await lToggle.getByRole('radio', { name: /^Position 2 ·/ }).check();
-  await editor.getByRole('slider', { name: 'Mix' }).press('PageUp');
-  await editor.getByRole('button', { name: 'L Footswitch' }).click();
+  await release.getByRole('radio', { name: 'Fast' }).check();
+  await editor.getByRole('slider', { name: 'EQ', exact: true }).press('PageUp');
+  await editor.getByRole('button', { name: 'Swell', exact: true }).click();
   await expect(workingState).toHaveText('Untitled •');
   await drawer.getByRole('button', { name: 'Save', exact: true }).click();
   await drawer.getByRole('form', { name: 'Save As' }).getByLabel('Preset name').fill('Shimmer Tape');
@@ -55,27 +55,26 @@ test('save, edit and recall round-trip the Working State and the Virtual Pedal',
   await expect(workingState).toHaveText('Shimmer Tape');
   await expect(presets.getByRole('listitem')).toHaveCount(1);
   const file = await readPresetFile(page, 'shimmer-tape.lfpreset.json');
-  expect(file).toMatchObject({ format: 'lost-found-preset', schemaVersion: 3, name: 'Shimmer Tape' });
-  expect(file.params).toMatchObject({ lModeToggle: 2, mix: 74, lFootswitch: 127 });
+  expect(file).toMatchObject({ format: 'lost-found-preset', schemaVersion: 1, name: 'Shimmer Tape' });
+  expect(file.params).toMatchObject({ release: 1, eq: 74, swell: 127 });
   expect(file.params).not.toHaveProperty('expression');
-  const shimmerChannel = await pedal.getByLabel('Left Channel').textContent();
 
   // Further edits mark it modified; New replaces it with the defaults.
-  await editor.getByRole('slider', { name: 'Mix' }).press('PageUp');
+  await editor.getByRole('slider', { name: 'EQ', exact: true }).press('PageUp');
   await expect(workingState).toHaveText('Shimmer Tape •');
   await drawer.getByRole('button', { name: 'New' }).click();
   await expect(workingState).toHaveText('Untitled');
-  await expect(pedal.getByLabel('Mix')).toHaveText('64');
-  await expect(pedal.getByLabel('Left LED')).toHaveText('Off');
+  await expect(pedal.getByLabel('EQ', { exact: true })).toHaveText('64');
+  await expect(pedal.getByLabel('Swell LED')).toHaveText('Off');
 
   // Recall brings back the saved Working State, not the unsaved edit, and sends it.
   await presets.getByRole('button', { name: 'Recall Shimmer Tape' }).click();
   await expect(workingState).toHaveText('Shimmer Tape');
-  await expect(editor.getByRole('slider', { name: 'Mix' })).toHaveAttribute('aria-valuenow', '74');
-  await expect(lToggle.getByRole('radio', { name: /^Position 2 ·/ })).toBeChecked();
-  await expect(pedal.getByLabel('Mix')).toHaveText('74');
-  await expect(pedal.getByLabel('Left LED')).toHaveText('On');
-  await expect(pedal.getByLabel('Left Channel')).toHaveText(shimmerChannel!);
+  await expect(editor.getByRole('slider', { name: 'EQ', exact: true })).toHaveAttribute('aria-valuenow', '74');
+  await expect(release.getByRole('radio', { name: 'Fast' })).toBeChecked();
+  await expect(pedal.getByLabel('EQ', { exact: true })).toHaveText('74');
+  await expect(pedal.getByLabel('Swell LED')).toHaveText('On');
+  await expect(pedal.getByLabel('Release')).toHaveText('Fast');
   await expect(connection.getByLabel('Sync Status')).toHaveText('In Sync');
 });
 

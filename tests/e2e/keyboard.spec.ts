@@ -28,31 +28,22 @@ test('the editor works from the keyboard alone', async ({ page }) => {
   const drawer = page.getByRole('complementary', { name: 'Data' });
   const lastSent = log.getByRole('listitem').last();
 
-  // 1–6 set the toggle positions, and never a Swap dip.
-  await page.keyboard.press('3');
-  await expect(lastSent).toHaveText('CC 21 = 3 → L Mode toggle → Mode 3');
-  await page.keyboard.press('5');
-  await expect(lastSent).toHaveText('CC 23 = 2 → R Mode toggle → Mode 5');
-  await expect(editor.getByRole('group', { name: 'R Mode toggle' }).getByRole('radio', { name: /^Position 2 ·/ })).toBeChecked();
-  const dips = page.getByRole('region', { name: 'Dip switches' });
-  await expect(dips.getByRole('switch', { name: 'L Swap' })).not.toBeChecked();
-  await expect(dips.getByRole('switch', { name: 'R Swap' })).not.toBeChecked();
-
   // Ctrl+H reaches the Hidden Options; knobs move with the arrow keys and Tab moves on.
   await page.keyboard.press('Control+H');
-  const spill = page.getByRole('region', { name: 'Hidden · Master' }).getByRole('slider', { name: 'Spill' });
-  await expect(spill).toBeFocused();
+  const hidden = editor.getByRole('region', { name: 'Hidden Options' });
+  await expect(hidden.getByRole('slider', { name: 'Ramp Speed' })).toBeFocused();
   await page.keyboard.press('Tab');
-  const glue = page.getByRole('region', { name: 'Hidden · Master' }).getByRole('slider', { name: 'Glue' });
-  await expect(glue).toBeFocused();
+  const gateRelease = hidden.getByRole('slider', { name: 'Gate Release' });
+  await expect(gateRelease).toBeFocused();
   await page.keyboard.press('ArrowUp');
   await page.keyboard.press('ArrowUp');
-  await expect(glue).toHaveAttribute('aria-valuenow', '2');
+  await expect(gateRelease).toHaveAttribute('aria-valuenow', '66');
+  await expect(lastSent).toHaveText('CC 24 = 66 → Gate Release');
 
   await page.keyboard.press('Control+Z');
-  await expect(glue).toHaveAttribute('aria-valuenow', '1');
+  await expect(gateRelease).toHaveAttribute('aria-valuenow', '65');
   await page.keyboard.press('Control+Shift+Z');
-  await expect(glue).toHaveAttribute('aria-valuenow', '2');
+  await expect(gateRelease).toHaveAttribute('aria-valuenow', '66');
 
   await page.keyboard.press('Control+E');
   await expect(connection.getByLabel('Sync Status')).toHaveText('In Sync');
@@ -86,7 +77,8 @@ test('Ctrl+S saves to the Working State’s Preset, asking for a name the first 
   await drawer.getByRole('button', { name: 'Choose folder…' }).click();
   await drawer.getByRole('button', { name: 'Close Data drawer' }).click();
 
-  await page.keyboard.press('2');
+  const dry = page.getByRole('region', { name: 'Editor' }).getByRole('slider', { name: 'Dry' });
+  await dry.press('ArrowUp');
   await page.keyboard.press('Control+S');
   const name = drawer.getByRole('form', { name: 'Save As' }).getByLabel('Preset name');
   await expect(name).toBeFocused();
@@ -96,7 +88,7 @@ test('Ctrl+S saves to the Working State’s Preset, asking for a name the first 
 
   // Once it has a Preset, Ctrl+S saves quietly.
   await drawer.getByRole('button', { name: 'Close Data drawer' }).click();
-  await page.keyboard.press('3');
+  await dry.press('ArrowUp');
   await expect(workingState).toHaveText('Keyed Up •');
   await page.keyboard.press('Control+S');
   await expect(workingState).toHaveText('Keyed Up');
@@ -109,9 +101,8 @@ test('shortcuts leave text fields and dropdowns alone', async ({ page }) => {
   const input = page.getByRole('combobox', { name: 'MIDI input' });
 
   await input.focus();
-  await page.keyboard.press('3');
   await page.keyboard.press('?');
-  await expect(log.getByText(/L Mode toggle/)).toHaveCount(0);
+  await expect(log.getByRole('listitem')).toHaveCount(0);
   await expect(dataButton(page)).toHaveAttribute('aria-expanded', 'false');
 });
 
@@ -157,7 +148,7 @@ test('every control has an accessible name and is reachable with Tab', async ({ 
 });
 
 test('the layout scales with the window and fits the minimum size', async ({ page }) => {
-  const knobWidth = async () => (await page.getByRole('region', { name: 'Editor' }).getByRole('slider', { name: 'L Time' }).boundingBox())!.width;
+  const knobWidth = async () => (await page.getByRole('region', { name: 'Editor' }).getByRole('slider', { name: 'Dynamics' }).boundingBox())!.width;
   const fitsWidth = () => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
 
   await page.setViewportSize({ width: 900, height: 600 });

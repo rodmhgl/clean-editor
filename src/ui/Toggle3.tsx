@@ -9,7 +9,7 @@ type Props = {
   param: ParamDef;
   value: number;
   onChange(value: number): void;
-  /** `list`: one row per position (Mode lists). `segmented`: a row of segments (Routing, Spread). */
+  /** `list`: one row per position. `segmented`: a row of segments. */
   variant: 'list' | 'segmented';
   /** What a position shows; defaults to its label. */
   renderPosition?(position: Position): ReactNode;

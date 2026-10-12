@@ -13,7 +13,7 @@ test('store and recall a Slot against the Virtual Pedal, re-storing once its Pre
   const connection = page.getByRole('banner', { name: 'Connection' });
   const syncStatus = connection.getByLabel('Sync Status');
   const editor = page.getByRole('region', { name: 'Editor' });
-  const mix = editor.getByRole('slider', { name: 'Mix' });
+  const eq = editor.getByRole('slider', { name: 'EQ', exact: true });
   const pedal = page.getByRole('region', { name: 'Virtual Pedal' });
   const log = pedal.getByRole('log');
   const rail = page.getByRole('navigation', { name: 'Slots' });
@@ -23,7 +23,7 @@ test('store and recall a Slot against the Virtual Pedal, re-storing once its Pre
   await page.getByRole('button', { name: /^Data/ }).click();
   await drawer.getByRole('tab', { name: 'Library' }).click();
   await drawer.getByRole('button', { name: 'Choose folder…' }).click();
-  await mix.press('PageUp');
+  await eq.press('PageUp');
   await drawer.getByRole('button', { name: 'Save', exact: true }).click();
   await drawer.getByRole('form', { name: 'Save As' }).getByLabel('Preset name').fill('Shimmer Tape');
   await drawer.getByRole('button', { name: 'OK' }).click();
@@ -49,13 +49,13 @@ test('store and recall a Slot against the Virtual Pedal, re-storing once its Pre
   await expect(syncStatus).toHaveText('Possibly Stale');
 
   // Edit, then recall Slot 7: the Working State becomes its snapshot, In Sync, on both editor and pedal.
-  await mix.press('PageUp');
-  await expect(mix).toHaveAttribute('aria-valuenow', '84');
+  await eq.press('PageUp');
+  await expect(eq).toHaveAttribute('aria-valuenow', '84');
   await rail.getByRole('button', { name: /^Recall Slot 7 ·/ }).click();
   await expect(log.getByRole('listitem').last()).toHaveText('PC 7 → recall Slot 7');
   await expect(syncStatus).toHaveText('In Sync');
-  await expect(mix).toHaveAttribute('aria-valuenow', '74');
-  await expect(pedal.getByLabel('Mix')).toHaveText('74');
+  await expect(eq).toHaveAttribute('aria-valuenow', '74');
+  await expect(pedal.getByLabel('EQ', { exact: true })).toHaveText('74');
   await expect(connection.getByLabel('Working State')).toHaveText('Shimmer Tape');
 
   // An unknown Slot: Unknown.
@@ -63,18 +63,18 @@ test('store and recall a Slot against the Virtual Pedal, re-storing once its Pre
   await expect(syncStatus).toHaveText('Unknown');
 
   // Change the Preset: the Slot shows it, and one click re-stores it.
-  await mix.press('PageUp');
+  await eq.press('PageUp');
   await drawer.getByRole('tab', { name: 'Library' }).click();
   await drawer.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(rail.getByRole('button', { name: /^Recall Slot 7 · MIDI only · Shimmer Tape, changed since stored$/ })).toBeVisible();
   await drawer.getByRole('tab', { name: 'Slots' }).click();
   await drawer.getByRole('button', { name: /^Slot 7 ·/ }).click();
   // Re-store loads the Preset, so with unsaved edits it asks first.
-  await mix.press('PageUp');
+  await eq.press('PageUp');
   await drawer.getByRole('button', { name: 'Re-store' }).click();
   await drawer.getByRole('button', { name: 'Discard unsaved edits? Click again' }).click();
   await expect(log.getByRole('listitem').last()).toHaveText('CC 111 = 7 → stored in Slot 7');
-  await expect(mix).toHaveAttribute('aria-valuenow', '84');
+  await expect(eq).toHaveAttribute('aria-valuenow', '84');
   await expect(rail.getByRole('button', { name: 'Recall Slot 7 · MIDI only · Shimmer Tape' })).toBeVisible();
   await expect(drawer.getByRole('button', { name: 'Re-store' })).toHaveCount(0);
 });

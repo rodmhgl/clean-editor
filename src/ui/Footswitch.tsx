@@ -8,7 +8,7 @@ type Props = {
   onChange(value: number): void;
 };
 
-/** A Channel's bypass footswitch; sends 0 / 127 and lights while engaged. */
+/** A footswitch state stored in a Preset (Bypass, Swell); sends 0 / 127 and lights while on. */
 export function Footswitch({ param, value, onChange }: Props) {
   const on = isOn(value);
   return (
@@ -22,7 +22,7 @@ export function Footswitch({ param, value, onChange }: Props) {
     >
       <span className="led" aria-hidden="true" />
       <span>
-        <span className="footswitch-state">{on ? 'On' : 'Bypassed'}</span>
+        <span className="footswitch-state">{param.label} · {on ? 'On' : 'Off'}</span>
         <span className="footswitch-cc">
           Footswitch
           <CcNumber> · CC {param.cc}</CcNumber>

@@ -1,9 +1,7 @@
 import { useState } from 'react';
 import { controlChange, programChange } from '../midi/encode';
+import { FACTORY_RESET_CC } from '../midi/map';
 import { useEditorStore } from '../store/editorStore';
-
-/** CC 56 is Factory Reset, which may wipe every Slot (hardware check #2); the panel refuses it unless explicitly allowed. */
-const FACTORY_RESET_CC = 56;
 
 function byteInput(value: string, onChange: (v: string) => void, label: string) {
   return (
@@ -23,6 +21,7 @@ export function RawMidiPanel() {
   const [program, setProgram] = useState('0');
   const [allowReset, setAllowReset] = useState(false);
 
+  // Factory Reset may wipe every Slot (hardware check #2): refused unless explicitly allowed.
   const ccBlocked = Number(cc) === FACTORY_RESET_CC && !allowReset;
 
   return (

@@ -230,7 +230,7 @@ export function encodeParam(state: EditorState, id: PresetParamId): MidiMessage 
 }
 
 /** Send All goes group by group in this order (SPEC.md §5.1). */
-const SEND_ALL_GROUPS: ParamDef['group'][] = ['dipRamp', 'dipCustom', 'toggle', 'hidden', 'knob', 'footswitch'];
+const SEND_ALL_GROUPS: ParamDef['group'][] = ['dipLeft', 'dipRight', 'toggle', 'hidden', 'knob', 'footswitch'];
 
 /** Every Working State control in the order Send All transmits it. */
 export function sendAllOrder(): PresetParamId[] {

@@ -6,16 +6,14 @@ import { CcNumber } from './CcNumber';
 type Props = {
   param: ParamDef;
   on: boolean;
-  /** The Effect's Hold name, e.g. "Freeze"; null while Modify sits at noon (no Effect). */
-  name: string | null;
   onChange(on: boolean): void;
 };
 
 /**
- * Momentary Hold: engaged while pressed, like holding the footswitch. Over MIDI Hold is a level
- * (SPEC.md §4.4), so the editor chooses press-and-hold and releases on every way a press can end.
+ * A momentary Performance Control (Dynamics Max): on while pressed, like holding the footswitch. Over MIDI it is a
+ * level (SPEC.md §4.4), so the editor chooses press-and-hold and releases on every way a press can end.
  */
-export function HoldButton({ param, on, name, onChange }: Props) {
+export function HoldButton({ param, on, onChange }: Props) {
   const pressed = useRef(false);
 
   const press = () => {
@@ -56,7 +54,7 @@ export function HoldButton({ param, on, name, onChange }: Props) {
       onKeyUp={(e) => isHoldKey(e) && release()}
       onBlur={release}
     >
-      <span className="hold-name">{name ? `Hold · ${name}` : 'Hold'}</span>
+      <span className="hold-name">{param.label}</span>
       <span className="hold-cc">
         press &amp; hold
         <CcNumber> · CC {param.cc}</CcNumber>

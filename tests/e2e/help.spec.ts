@@ -1,32 +1,24 @@
 import { expect, test } from '@playwright/test';
 
-test('hovering a control shows its name, CC, value and meaning, following the Effect', async ({ page }) => {
+test('hovering a control shows its name, CC, value and meaning', async ({ page }) => {
   await page.goto('/');
   const editor = page.getByRole('region', { name: 'Editor' });
   const tip = page.getByRole('tooltip');
-  const modify = editor.getByRole('slider', { name: 'L Modify' });
+  const eq = editor.getByRole('slider', { name: 'EQ', exact: true });
 
-  await editor.getByRole('slider', { name: 'L Time' }).hover();
-  await expect(tip).toContainText('L Time');
+  await editor.getByRole('slider', { name: 'Dynamics' }).hover();
+  await expect(tip).toContainText('Dynamics');
   await expect(tip).toContainText('CC 14');
-  await expect(tip).toContainText('64 · 50%');
-  await expect(tip).toContainText('Modify is at noon, so the Left Channel has no Effect.');
+  await expect(tip).toContainText('39 · 31%');
 
-  // Left toggle position 1 with Modify above noon: 1B Useful Ambience.
-  await modify.focus();
-  for (let i = 0; i < 26; i++) await modify.press('ArrowUp');
-  await expect(tip).toContainText('L Modify · Decay');
-  await expect(tip).toContainText('90 · B · Decay 36%');
-  await expect(modify).toHaveAttribute('aria-describedby', 'control-help');
+  await eq.focus();
+  for (let i = 0; i < 6; i++) await eq.press('ArrowUp');
+  await expect(tip).toContainText('EQ');
+  await expect(tip).toContainText('70 · Noon +6');
+  await expect(eq).toHaveAttribute('aria-describedby', 'control-help');
 
-  await editor.getByRole('button', { name: 'L Hold' }).hover();
-  await expect(tip).toContainText('L Hold · Freeze');
-  await expect(tip).toContainText('sustains it as a steady pad');
-
-  // L Swap gives the Left Channel Modes 4–6: position 1 is now 4B Grain Tumbler.
-  await page.getByRole('region', { name: 'Dip switches' }).getByRole('switch', { name: 'L Swap' }).click();
-  await editor.getByRole('slider', { name: 'L Time' }).hover();
-  await expect(tip).toContainText('L Time · Grain size');
+  await editor.getByRole('group', { name: 'Mode' }).hover();
+  await expect(tip).toContainText('2 · Manual');
 
   await page.keyboard.press('Escape');
   await expect(tip).toHaveCount(0);
