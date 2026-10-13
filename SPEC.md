@@ -12,7 +12,7 @@
 - **Vocabulary:** Use the terms in `CONTEXT.md` exactly (Preset, Slot, Working State, Slot Map, Sync Status, Bypass, Swell, Hidden Options, …). Clean has no Channels, Modes, Variants or Effects. Remove those terms from the code, the UI and the help.
 - **Communication is one-way.** The pedal only *receives* MIDI, through a ¼" TRS MIDI jack (usually via a MIDIBox). The editor keeps its own belief about the pedal's state and shows how far it trusts that belief (Sync Status, §5.2).
 - **Raw controls model:** As in Lost+Found's ADR 0001, state stores the raw values the editor sends. Clean derives nothing from them except help text.
-- **Unverified facts** are tracked in `docs/hardware-checks.md`. All of them must be resolved on a real pedal before M4.
+- **Hardware checks**: facts the manuals left unclear are recorded, with what a real pedal showed, in `docs/hardware-checks.md`. All are resolved.
 - **Branding:** Don't use Chase Bliss names, logos, artwork or pedal graphics in the UI. Refer to "Clean" only descriptively. Draw all UI from scratch. Don't commit the manuals (they are git-ignored).
 - **MIDI source of truth:** §4 is transcribed from the official Clean MIDI manual. Every CC number, value mapping and default lives in one data file, `src/midi/map.ts`.
 
@@ -154,7 +154,7 @@ Input only, over ¼" TRS. Default MIDI channel **2** (1–16, set in Global Sett
 | EQ | 18 | 64 (noon detent) |
 | Dry | 19 | 77 |
 
-The defaults are the manual's "safe space" setting, read by eye.
+The defaults are the manual's "safe space" setting, confirmed in hardware check #8.
 
 ### 4.2 Toggles
 
@@ -179,7 +179,7 @@ The defaults are the manual's "safe space" setting, read by eye.
 | Shifty Response | 32 | enum: ASR = 0, Envelope = 3 | 3 |
 | Spread Routing | 33 | toggle: EQ / Both / Volume | 2 |
 
-The MIDI manual calls these Noise Gate Release, Noise Gate Sens, Balance Filter and Envelope Mode (Hybrid = Combo). Use the CONTEXT.md names. Ramp Speed is grouped with the Hidden Options, as it is in Lost+Found. The defaults come from MIDI dumps of the pedal; Ramp Speed's 64 is assumed, as the factory Slots don't set it. Shifty Response value 2 appears unused, so the pedal's ≥1 = Envelope reading is kept.
+The MIDI manual calls these Noise Gate Release, Noise Gate Sens, Balance Filter and Envelope Mode (Hybrid = Combo). Use the CONTEXT.md names. Ramp Speed is grouped with the Hidden Options, as it is in Lost+Found. The defaults come from MIDI dumps of the pedal; Ramp Speed's 64 was agreed in hardware check #8, as the factory Slots don't set it. Shifty Response value 2 appears unused, so the pedal's ≥1 = Envelope reading is kept.
 
 ### 4.4 Footswitches
 

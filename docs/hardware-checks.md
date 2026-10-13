@@ -5,7 +5,7 @@ Pedal behaviour the manuals leave unclear, confirmed on a real Clean. All are re
 1. **Save via CC 111.** Does CC 111 = n save the current state to Slot n without the Alt Menu (CC 104) or held footswitches? Does a later PC n recall exactly that state?
    - Yes to both.
 2. **Factory Reset (CC 56).** What does it reset: Hidden Options only, all settings, or all Slots too?
-   - Only the Live Hidden Options. Saved Slots are untouched. Ramp Speed is not a Hidden Option, so the editor assumes it is kept.
+   - Only the Live Hidden Options. Saved Slots are untouched. Ramp Speed is not a Hidden Option, so the editor leaves it as it was.
 3. **Shifty Response (CC 32).** What does value 2 do (the manual lists only 0/1 = ASR and 3+ = Envelope)? Where does it live on the pedal?
    - Value 2 appears unused. Shifty Response has no control on the pedal: it is MIDI only.
 4. **Swell CC 103 vs 105.** Do the two Swell CCs behave differently?
@@ -15,7 +15,7 @@ Pedal behaviour the manuals leave unclear, confirmed on a real Clean. All are re
 6. **Footswitch states per Slot.** Are Bypass and a latched Swell saved with a Slot and restored on recall? Does PC 0 (Live) leave them unchanged?
    - Both are saved with a Slot and restored on recall. PC 0 restores the last Live footswitch states.
 7. **Factory Slots.** What do the factory presets in Slots 1 and 2 contain?
-   - From MIDI dumps. Slot 2 is toggle left, Slot 1 is toggle right (SPEC.md §3.7). Neither uses ramping, so neither sets Ramp Speed (CC 20); assume 64 where one is needed. All dip switches are 0 in both.
+   - From MIDI dumps. Slot 2 is toggle left, Slot 1 is toggle right (SPEC.md §3.7). Neither uses ramping, so neither sets Ramp Speed (CC 20); the editor uses 64 (see #8). All dip switches are 0 in both.
 
    | Param | CC | Slot 2 (Left) | Slot 1 (Right) |
    | --- | --- | --- | --- |
