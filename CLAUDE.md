@@ -12,7 +12,7 @@ A full-featured software editor/controller for the Chase Bliss Clean stereo dyna
 - SPEC.md - The project spec (Draft v1)
 - CONTEXT.md - Domain glossary; use these terms exactly in code, UI and docs
 - docs/adr/ - Architecture decision records
-- docs/hardware-checks.md - Unverified pedal behaviour to confirm on real hardware (must be resolved before M4)
+- docs/hardware-checks.md - Pedal behaviour the manuals left unclear, with what a real pedal showed (all resolved)
 - /home/rodst/Repos/lost+found - The Lost+Found editor this repo was forked from (commit 2b04e2d); port generic fixes between the two by hand
 - /home/rodst/Repos/papercuts.md - Global log of things that slowed down development
 

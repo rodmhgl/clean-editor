@@ -41,7 +41,7 @@ Whether the swell effect is engaged, set by the AUX (left) footswitch. Stored in
 _Avoid_: AUX (that is the footswitch, not the state)
 
 **AUX hold**:
-Holding the AUX footswitch, which the pedal likely receives as CC 105 (hardware check #4). Momentary and stored nowhere: the editor names it in Pass-through but never sends it, and it leaves Swell as it was.
+Holding the AUX footswitch, which the pedal receives as CC 105 (hardware check #4). Momentary and stored nowhere: the editor names it in Pass-through but never sends it, and it leaves Swell as it was.
 
 **Ramp Speed**:
 The speed of ramping or bouncing. On the pedal the SENSITIVITY knob takes this role while ramping is engaged; over MIDI it is its own control.

@@ -103,7 +103,7 @@ const target = <Id extends string>(id: Id, knob: string, cc: number) =>
   dip(id, `${knob} target`, cc, 'dipLeft', `Lets ramping or an expression pedal move ${knob}.`);
 
 export const PARAMS = {
-  // Knobs (SPEC.md §4.1). Defaults: the manual's "safe space" setting, read by eye.
+  // Knobs (SPEC.md §4.1). Defaults: the manual's "safe space" setting (hardware check #8).
   dynamics: level('dynamics', 'Dynamics', 14, 'knob', 39, 'How hard the signal is clamped: compression up to noon, hard limiting at noon, then sag at the top.'),
   sensitivity: level('sensitivity', 'Sensitivity', 15, 'knob', 77, 'What counts as too loud: higher reacts to quieter playing.'),
   wet: level('wet', 'Wet', 16, 'knob', 77, 'Level of the compressed signal; can boost.'),
